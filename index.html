@@ -734,7 +734,38 @@
         collabPlan: 'Maya will build the list filtering & scoring algorithm; Jordan will design the UI inputs, game loop, and test edge cases.',
         teacherFeedback: '',
         ideas: [
-// ... existing code ... -->
+          {
+            slot: 1,
+            title: 'EcoRoute Campus Commute Optimizer',
+            language: 'Python (Pygame / Tkinter)',
+            problem: 'Students driving solo to campus increase traffic congestion and carbon emissions without knowing who lives along their route.',
+            ideaSummary: 'An interactive route-matching app that stores student pickup locations in lists and calculates optimal carpool matches with lowest CO2 impact.',
+            successCriteriaList: [
+              'User can enter a starting neighborhood, arrival time, and maximum detour miles without crashing on blank or invalid numbers.',
+              'Program stores at least 10 campus commuter profiles in a structured list and dynamically adds new entries.',
+              'Custom procedure filterMatches(maxDetour) iterates through the commuter list and selects only compatible riders.',
+              'Output screen displays the top 3 matched carpool partners and calculates estimated weekly CO2 saved.'
+            ],
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            status: 'PENDING'
+          },
+          {
+            slot: 2,
+            title: 'Rhythm & Melody Ear-Trainer',
+            language: 'JavaScript (p5.js / HTML5)',
+            problem: 'Beginner band students struggle to identify musical intervals by ear during solo home practice.',
+            ideaSummary: 'A browser-based ear-training game that plays two random notes from a scale list and scores the student’s interval guesses.',
+            successCriteriaList: [
+              'User can choose a difficulty level (Major Scale or Chromatic) and click interval buttons to submit guesses.',
+              'Note frequencies are stored in a list and randomly paired on each round.',
+              'Procedure evaluateStreak(guess, target) updates accuracy percentage and tracks missed intervals for review.',
+              'Visual feedback bar and audio chime indicate correct or incorrect answers immediately.'
+            ],
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            status: 'PENDING'
+          }
+        ]
+      },
       {
         id: 'sub-sample-2',
         createdAtMs: Date.now() - 3600000 * 2,
@@ -745,7 +776,38 @@
         collabPlan: '',
         teacherFeedback: 'Idea #1 has a strong data abstraction and clear success criteria. Approved to begin coding!',
         ideas: [
-// ... existing code ... -->
+          {
+            slot: 1,
+            title: 'Smart Pantry Recipe & Expiry Tracker',
+            language: 'JavaScript (HTML/CSS/JS)',
+            problem: 'Households throw away fresh groceries because they forget expiration dates and struggle to find recipes using ingredients on hand.',
+            ideaSummary: 'A kitchen inventory manager that alerts users when items expire within 3 days and recommends matching recipes from a recipe collection.',
+            successCriteriaList: [
+              'User can add ingredients with quantities and days-until-expiration into the active pantry list.',
+              'Procedure findUrgentRecipes(daysLimit) loops through pantry items, selects expiring foods, and matches them against a recipe list.',
+              'Users can filter recipe results by dietary tag (Vegetarian, Nut-Free, or All).',
+              'Dashboard highlights expiring ingredients in red and outputs at least one ranked recipe match.'
+            ],
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            status: 'APPROVED'
+          },
+          {
+            slot: 2,
+            title: 'Flashcard Spaced-Repetition Quizzer',
+            language: 'Python',
+            problem: 'Students spend equal time reviewing terms they already know instead of focusing on difficult vocabulary.',
+            ideaSummary: 'A terminal quiz app that moves missed vocabulary words into a high-priority review list.',
+            successCriteriaList: [
+              'User types definitions or selects multiple-choice answers for a deck of at least 12 terms.',
+              'Missed terms are appended to a priority review list and re-tested more frequently.',
+              'Procedure calculateMastery(scoreList) computes overall mastery percentage and identifies weak topics.',
+              'End-of-session summary displays total score, streak, and terms needing review.'
+            ],
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            status: 'REJECTED'
+          }
+        ]
+      },
       {
         id: 'sub-sample-3',
         createdAtMs: Date.now() - 3600000,
@@ -756,41 +818,70 @@
         collabPlan: '',
         teacherFeedback: '',
         ideas: [
-// ... existing code ... -->
-    function exportToCSV() {
-      const headers = [
-        'Room', 'Submitted At', 'Work Mode', 'Student 1',
-        'Student 2', 'Idea Slot', 'Status', 'Project Title',
-        'Language', 'Problem', 'Solution', 'Success Criterion 1', 'Success Criterion 2',
-        'Success Criterion 3', 'Success Criterion 4', 'AP Technical Criteria Count', 'Teacher Feedback'
-      ];
+          {
+            slot: 1,
+            title: 'Study Focus & Break Interval Coach',
+            language: 'MIT App Inventor / Snap!',
+            problem: 'High schoolers lose focus during long homework sessions and forget to take structured breaks.',
+            ideaSummary: 'A customizable Pomodoro study planner that logs completed focus blocks into a session list and adjusts break length based on self-reported fatigue.',
+            successCriteriaList: [
+              'User selects subject category, study duration, and post-session energy rating (1–5).',
+              'Each completed session is recorded in a history list to track daily focus minutes.',
+              'Procedure recommendBreak(energyLevel) uses selection and iteration over recent sessions to suggest an optimal break timer.',
+              'App displays a visual countdown timer, completion alert, and weekly study breakdown by subject.'
+            ],
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            status: 'PENDING'
+          }
+        ]
+      }
+    ];
 
-      const rows = [headers.join(',')];
-      submissions.forEach(sub => {
-        sub.ideas.forEach(idea => {
-          const sc = Array.isArray(idea.successCriteriaList) ? idea.successCriteriaList : [];
-          const row = [
-            currentRoomCode,
-            sub.submittedAt,
-            sub.workMode,
-            sub.student1Name,
-            sub.student2Name || '',
-            `Idea #${idea.slot}`,
-            idea.status,
-            idea.title,
-            idea.language,
-            idea.problem,
-            idea.ideaSummary,
-            sc[0] || '',
-            sc[1] || '',
-            sc[2] || '',
-            sc[3] || '',
-            `${(idea.criteria || []).length}/6`,
-            sub.teacherFeedback || ''
-          ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
-          rows.push(row.join(','));
-        });
-      });
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE & STORAGE
+    // -------------------------------------------------------------------------
+    let currentRoomCode = 'CSP-2026';
+    let submissions = [];
+    let hasSecondIdea = false;
+    let activeStatusFilter = 'ALL';
+    let pendingConfirmCallback = null;
 
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-// ... existing code ... -->
+    function getStorageKey(room) {
+      return `ap_csp_create_pt_proposals_${room}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const label = document.getElementById('toastMessage');
+      if (!banner || !label) return;
+      label.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+
+    function loadSubmissionsForRoom(room) {
+      try {
+        const raw = localStorage.getItem(getStorageKey(room));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            submissions = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+      }
+      // Seed default sample submissions for CSP-2026 on
