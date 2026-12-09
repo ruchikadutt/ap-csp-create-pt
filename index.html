@@ -255,12 +255,26 @@
             </div>
 
             <p id="studentCloudStatusMsg" class="text-xs text-slate-300 bg-slate-950/80 border border-emerald-500/30 rounded-xl px-3.5 py-2.5">
-              Your proposal is now live in your teacher's <strong class="text-white">Teacher Review</strong> dashboard for class <strong class="text-cyan-300 font-mono" id="receiptRoomLabel">CSP-2026-2027</strong>. No extra file upload needed!
+              Your proposal is saved! Send the <strong class="text-cyan-300">Teacher Sync Link</strong> below to your teacher (via Google Classroom, Canvas, or class chat) so it loads straight into <strong class="text-white">Teacher Review</strong>.
             </p>
+
+            <!-- Instant One-Click Sync Link for Teacher -->
+            <div class="bg-slate-950 border border-cyan-500/40 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">1. Copy &amp; Send This Sync Link to Your Teacher</span>
+                <span class="text-[10px] text-slate-400">Instant 1-click import</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="studentSyncLinkOutput" readonly class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-[11px] text-cyan-200" />
+                <button type="button" onclick="copyShareUrl('studentSyncLinkOutput', 'Copied Teacher Sync Link! Paste it to your teacher.')" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Sync Link
+                </button>
+              </div>
+            </div>
 
             <div class="flex flex-wrap items-center gap-2.5 pt-1">
               <button type="button" onclick="exportSingleStudentJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Save Personal Backup (.JSON)
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> 2. Download Backup (.JSON)
               </button>
             </div>
           </div>
@@ -580,15 +594,20 @@
       <div id="shareJsonGrid" class="grid grid-cols-1 gap-4">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Download Proposal (.JSON)</h4>
-          <p id="exportJsonDesc" class="text-xs text-slate-400">Download your proposal .json file as a personal backup.</p>
+          <p id="exportJsonDesc" class="text-xs text-slate-400">Download your proposal .json file as a backup.</p>
           <button type="button" onclick="handleSmartJsonExport()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
             Download .JSON File
           </button>
         </div>
-
-        <div id="teacherOnlyImportCard" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Import Student .JSON Files</h4>
-          <p class="text-xs text-slate-400">Select one or more student .json files to merge into Teacher Review.</p>
+        <div id="teacherOnlyImportCard" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Import Student Responses</h4>
+          <p class="text-xs text-slate-400">Paste a student's <strong class="text-white">Teacher Sync Link</strong> or select <code class="font-mono text-cyan-300">.json</code> files:</p>
+          <div class="flex gap-2">
+            <input type="text" id="teacherPasteSyncInput" placeholder="Paste student Sync Link here..." class="flex-1 px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button type="button" onclick="importFromPastedSyncLink()" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0 cursor-pointer">
+              Import Link
+            </button>
+          </div>
           <label class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-extrabold text-xs text-center block cursor-pointer border border-slate-700">
             Choose .JSON File(s)
             <input type="file" accept=".json,application/json" multiple onchange="importProposalsJSON(event)" class="hidden" />
@@ -753,73 +772,144 @@
 
     window.__cloudSync = {
       enabled: false,
+      mode: 'local',
       db: null,
       auth: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'ap-csp-pt-studio-2027',
       unsubscribe: null,
+      pollTimer: null,
       readyPromise: null
     };
 
-    async function initCloudBackend() {
+    // Zero-config cloud relay fallback for GitHub Pages (works out-of-the-box across all student & teacher devices)
+    function getRelayEndpoint(roomCode) {
+      const safeRoom = encodeURIComponent((roomCode || 'CSP-2026-2027').toLowerCase());
+      return `https://kvdb.io/A2x9K7mP4qR8vN3wL6tY1z/${safeRoom}_proposals`;
+    }
+
+    async function fetchRelayRoom(roomCode) {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          return false;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        const res = await fetch(getRelayEndpoint(roomCode), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (res.status === 404) return [];
+        if (!res.ok) return null;
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return null;
+      }
+    }
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        if (!auth.currentUser) return false;
-
-        window.__cloudSync.db = db;
-        window.__cloudSync.auth = auth;
-        window.__cloudSync.enabled = true;
-        return true;
-      } catch (err) {
-        console.warn('Cloud sync unavailable, using local fallback:', err);
+    async function pushRelayRoom(roomCode, list) {
+      try {
+        const res = await fetch(getRelayEndpoint(roomCode), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(list)
+        });
+        return res.ok;
+      } catch (e) {
         return false;
       }
     }
 
-    window.__cloudSync.saveOne = async function(roomCode, sub) {
-      if (!window.__cloudSync.enabled || !window.__cloudSync.db || !window.__cloudSync.auth?.currentUser) {
-        return false;
-      }
+    async function initCloudBackend() {
+      // 1. Try built-in Firebase if injected by host environment
       try {
-        const docId = `${roomCode}__${sub.id}`;
-        const ref = doc(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals', docId);
-        await setDoc(ref, {
-          ...sub,
-          roomCode,
-          updatedAtMs: Date.now()
-        });
-        return true;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (auth.currentUser) {
+            window.__cloudSync.db = db;
+            window.__cloudSync.auth = auth;
+            window.__cloudSync.enabled = true;
+            window.__cloudSync.mode = 'firebase';
+            return true;
+          }
+        }
       } catch (err) {
-        console.warn('Cloud save failed:', err);
-        return false;
+        console.warn('Firebase init skipped, using GitHub Pages live cloud relay:', err);
       }
+
+      // 2. Fallback to zero-config Live Cloud Relay (works automatically on GitHub Pages)
+      try {
+        const probe = await fetchRelayRoom('CSP-2026-2027');
+        if (probe !== null) {
+          window.__cloudSync.enabled = true;
+          window.__cloudSync.mode = 'relay';
+          return true;
+        }
+      } catch (err) {
+        console.warn('Relay unavailable, using local storage:', err);
+      }
+
+      return false;
+    }
+
+    window.__cloudSync.saveOne = async function(roomCode, sub) {
+      if (!window.__cloudSync.enabled) return false;
+
+      if (window.__cloudSync.mode === 'firebase' && window.__cloudSync.db && window.__cloudSync.auth?.currentUser) {
+        try {
+          const docId = `${roomCode}__${sub.id}`;
+          const ref = doc(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals', docId);
+          await setDoc(ref, {
+            ...sub,
+            roomCode,
+            updatedAtMs: Date.now()
+          });
+          return true;
+        } catch (err) {
+          console.warn('Cloud save failed:', err);
+          return false;
+        }
+      }
+
+      if (window.__cloudSync.mode === 'relay') {
+        const remoteList = (await fetchRelayRoom(roomCode)) || [];
+        const map = new Map(remoteList.map(item => [item.id, item]));
+        map.set(sub.id, { ...sub, roomCode, updatedAtMs: Date.now() });
+        const merged = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        return await pushRelayRoom(roomCode, merged);
+      }
+
+      return false;
     };
 
     window.__cloudSync.deleteOne = async function(roomCode, subId) {
-      if (!window.__cloudSync.enabled || !window.__cloudSync.db || !window.__cloudSync.auth?.currentUser) {
-        return false;
+      if (!window.__cloudSync.enabled) return false;
+
+      if (window.__cloudSync.mode === 'firebase' && window.__cloudSync.db && window.__cloudSync.auth?.currentUser) {
+        try {
+          const docId = `${roomCode}__${subId}`;
+          const ref = doc(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals', docId);
+          await deleteDoc(ref);
+          return true;
+        } catch (err) {
+          console.warn('Cloud delete failed:', err);
+          return false;
+        }
       }
-      try {
-        const docId = `${roomCode}__${subId}`;
-        const ref = doc(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals', docId);
-        await deleteDoc(ref);
-        return true;
-      } catch (err) {
-        console.warn('Cloud delete failed:', err);
-        return false;
+
+      if (window.__cloudSync.mode === 'relay') {
+        const remoteList = (await fetchRelayRoom(roomCode)) || [];
+        const filtered = remoteList.filter(item => item.id !== subId);
+        return await pushRelayRoom(roomCode, filtered);
       }
+
+      return false;
     };
 
     window.__cloudSync.subscribeRoom = function(roomCode, onRoomData) {
@@ -827,27 +917,44 @@
         window.__cloudSync.unsubscribe();
         window.__cloudSync.unsubscribe = null;
       }
-      if (!window.__cloudSync.enabled || !window.__cloudSync.db || !window.__cloudSync.auth?.currentUser) {
+      if (window.__cloudSync.pollTimer) {
+        clearInterval(window.__cloudSync.pollTimer);
+        window.__cloudSync.pollTimer = null;
+      }
+      if (!window.__cloudSync.enabled) return;
+
+      if (window.__cloudSync.mode === 'firebase' && window.__cloudSync.db && window.__cloudSync.auth?.currentUser) {
+        const colRef = collection(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals');
+        window.__cloudSync.unsubscribe = onSnapshot(
+          colRef,
+          (snapshot) => {
+            const roomDocs = [];
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              if (data && data.roomCode === roomCode && data.student1Name && Array.isArray(data.ideas)) {
+                roomDocs.push(data);
+              }
+            });
+            roomDocs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            onRoomData(roomDocs);
+          },
+          (error) => {
+            console.warn('Cloud listener error:', error);
+          }
+        );
         return;
       }
-      const colRef = collection(window.__cloudSync.db, 'artifacts', window.__cloudSync.appId, 'public', 'data', 'ap_csp_proposals');
-      window.__cloudSync.unsubscribe = onSnapshot(
-        colRef,
-        (snapshot) => {
-          const roomDocs = [];
-          snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            if (data && data.roomCode === roomCode && data.student1Name && Array.isArray(data.ideas)) {
-              roomDocs.push(data);
-            }
-          });
-          roomDocs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          onRoomData(roomDocs);
-        },
-        (error) => {
-          console.warn('Cloud listener error:', error);
-        }
-      );
+
+      if (window.__cloudSync.mode === 'relay') {
+        const syncNow = async () => {
+          const remoteList = await fetchRelayRoom(roomCode);
+          if (Array.isArray(remoteList)) {
+            onRoomData(remoteList);
+          }
+        };
+        syncNow();
+        window.__cloudSync.pollTimer = setInterval(syncNow, 4000);
+      }
     };
 
     window.__cloudSync.readyPromise = initCloudBackend();
@@ -1042,18 +1149,27 @@
       if (!window.__cloudSync || !window.__cloudSync.enabled) return;
       window.__cloudSync.subscribeRoom(roomCode, (cloudList) => {
         if (Array.isArray(cloudList)) {
-          // Merge any local-only items with cloud items so nothing is lost
+          // Merge remote items (preferring newer updatedAtMs) with any unsynced local items
           const cloudMap = new Map(cloudList.map(item => [item.id, item]));
+          let hasLocalOnly = false;
           submissions.forEach(localItem => {
-            if (!cloudMap.has(localItem.id)) {
+            const remoteItem = cloudMap.get(localItem.id);
+            if (!remoteItem) {
               cloudMap.set(localItem.id, localItem);
+              hasLocalOnly = true;
               window.__cloudSync.saveOne(roomCode, localItem);
+            } else if ((localItem.updatedAtMs || 0) > (remoteItem.updatedAtMs || 0)) {
+              cloudMap.set(localItem.id, localItem);
             }
           });
-          submissions = Array.from(cloudMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          saveSubmissions();
-          if (isTeacherUnlocked && !document.getElementById('dashboardView').classList.contains('hidden')) {
-            renderDashboard();
+          const mergedList = Array.from(cloudMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          const changed = JSON.stringify(mergedList) !== JSON.stringify(submissions);
+          submissions = mergedList;
+          if (changed || hasLocalOnly) {
+            saveSubmissions();
+            if (isTeacherUnlocked && !document.getElementById('dashboardView').classList.contains('hidden')) {
+              renderDashboard();
+            }
           }
         }
       });
@@ -1276,9 +1392,10 @@
         isTeacherUnlocked = true;
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
+        startLiveRoomListener(currentRoomCode);
         applyRoleVisibility();
         switchTab('dashboard');
-        showToast('Teacher Review unlocked!');
+        showToast('Teacher Review unlocked! Syncing live class submissions...');
       } else {
         if (err) err.classList.remove('hidden');
       }
@@ -1727,23 +1844,23 @@
       } else {
         const receiptCard = document.getElementById('studentReceiptCard');
         const receiptSummary = document.getElementById('studentReceiptSummary');
-        const receiptRoomLabel = document.getElementById('receiptRoomLabel');
+        const syncLinkOutput = document.getElementById('studentSyncLinkOutput');
         const statusMsg = document.getElementById('studentCloudStatusMsg');
         const teamLabel = workMode === 'Pair' ? `${student1Name} & ${student2Name}` : student1Name;
         if (receiptSummary) {
           receiptSummary.textContent = `${teamLabel} • ${ideas.map(i => `"${i.title}"`).join(' & ')}`;
         }
-        if (receiptRoomLabel) {
-          receiptRoomLabel.textContent = currentRoomCode;
+        if (syncLinkOutput) {
+          syncLinkOutput.value = buildStudentSyncUrl(newSubmission);
         }
-        if (statusMsg && !syncedToCloud) {
-          statusMsg.innerHTML = `Saved locally in your browser. Click <strong>Save Personal Backup (.JSON)</strong> below to submit on Google Classroom / Canvas.`;
+        if (statusMsg && syncedToCloud) {
+          statusMsg.innerHTML = `Your proposal synced automatically to your teacher! You can also copy the <strong class="text-cyan-300">Teacher Sync Link</strong> below as a backup.`;
         }
         if (receiptCard) {
           receiptCard.classList.remove('hidden');
           receiptCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        showToast(syncedToCloud ? 'Submitted! Your teacher can now see your proposal live.' : 'Proposal saved! Download your .JSON backup to turn in.');
+        showToast(syncedToCloud ? 'Submitted & synced live to your teacher!' : 'Saved! Click "Copy Sync Link" and send it to your teacher.');
         if (window.lucide) lucide.createIcons();
       }
     }
@@ -1806,6 +1923,7 @@
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
 
+      sub.updatedAtMs = Date.now();
       sub.ideas.forEach(idea => {
         if (decision === 'APPROVED') {
           if (idea.slot === slotNum) {
@@ -1842,6 +1960,7 @@
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
       sub.teacherFeedback = value;
+      sub.updatedAtMs = Date.now();
       saveSubmissions();
       if (window.__cloudSync && window.__cloudSync.enabled) {
         window.__cloudSync.saveOne(currentRoomCode, sub);
@@ -1851,6 +1970,7 @@
     function saveTeacherFeedbackWithToast(subId) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
+      sub.updatedAtMs = Date.now();
       saveSubmissions();
       if (window.__cloudSync && window.__cloudSync.enabled) {
         window.__cloudSync.saveOne(currentRoomCode, sub);
@@ -2316,7 +2436,11 @@
         const syncDot = document.getElementById('syncDot');
         if (cloudReady) {
           startLiveRoomListener(currentRoomCode);
-          if (syncModeText) syncModeText.textContent = 'Live Cloud';
+          if (syncModeText) {
+            syncModeText.textContent = 'Live Cloud';
+            syncModeText.className = 'hidden sm:inline text-emerald-300 font-bold';
+          }
+          if (syncDot) syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
         } else {
           if (syncModeText) {
             syncModeText.textContent = 'Class';
