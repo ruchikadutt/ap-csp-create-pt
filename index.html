@@ -325,22 +325,6 @@
             </button>
           </div>
 
-          <!-- Optional 2nd Idea Card -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Backup Project Idea</h3>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                Optional
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Want a fallback option? Add a 2nd idea so your teacher can pick the best fit.
-            </p>
-            <div id="ideaCountControlBox" class="space-y-2.5">
-              <!-- Populated by renderIdeaFormCards() -->
-            </div>
-          </div>
-
         </aside>
       </div>
     </section>
@@ -349,6 +333,27 @@
     <!-- SECTION 2: TEACHER REVIEW & APPROVAL DASHBOARD                        -->
     <!-- ===================================================================== -->
     <section id="dashboardView" class="hidden space-y-6">
+      <!-- Teacher Action Banner -->
+      <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Teacher Review &amp; Idea Finalization Hub</h2>
+            <p class="text-xs text-slate-400">Review student proposals, <strong class="text-emerald-300">Select &amp; Finalize 1 Idea</strong> per team, or <strong class="text-rose-300">Reject</strong> for revision.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i> Load Sample Teams
+          </button>
+          <button type="button" onclick="switchTab('submit')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Student Entry
+          </button>
+        </div>
+      </div>
+
       <!-- Top Summary Stats Bento -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex items-center gap-3.5">
@@ -1214,20 +1219,20 @@
       `).join('');
 
       return `
-        <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl shadow-black/20">
+        <div class="bg-slate-900 rounded-2xl border ${isSecond ? 'border-purple-500/40' : 'border-slate-800'} overflow-hidden shadow-xl shadow-black/20">
           <!-- Card Header -->
           <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <span class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider border ${badgeColor}">
-                ${isSecond ? 'IDEA 02 &bull; BACKUP' : 'IDEA 01 &bull; REQUIRED'}
+                ${isSecond ? 'IDEA 2 (OPTIONAL)' : 'IDEA 1 (REQUIRED)'}
               </span>
               <h3 class="text-base font-extrabold text-white">
-                ${isSecond ? 'Alternative Project Concept' : 'Project Concept'}
+                ${isSecond ? 'Idea 2 (Optional) — Same Structure as Idea 1' : 'Project Concept'}
               </h3>
             </div>
             ${isSecond ? `
               <button type="button" onclick="toggleSecondIdea(false)" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove 2nd Idea
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Idea 2
               </button>
             ` : `
               <span class="text-xs font-mono text-slate-400">Min 4 Success Criteria</span>
@@ -1246,7 +1251,7 @@
                   id="idea${slot}_title"
                   required
                   value="${escapeHTML(draft?.title || '')}"
-                  placeholder="e.g., Campus Energy & Transit Tracker"
+                  placeholder="${isSecond ? 'e.g., Backup Idea 2 Project Title' : 'e.g., Campus Energy & Transit Tracker'}"
                   class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
                 />
               </div>
@@ -1279,7 +1284,7 @@
               >${escapeHTML(draft?.problem || '')}</textarea>
             </div>
 
-            <!-- 6 Student Success Criteria (At Least 4 Required) -->
+            <!-- 2. 6 Student Success Criteria (At Least 4 Required) -->
             <div class="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
@@ -1359,12 +1364,36 @@
               </div>
             </div>
 
-            <!-- 6 College Board Technical Checkpoints -->
+            ${!isSecond ? `
+            <!-- 3. Backup Project Idea — Idea 2 (Optional) -->
+            <div class="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                  3. Backup Project Idea &mdash; Idea 2 (Optional)
+                </label>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                  Optional &bull; Same Fields as Idea 1
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Add <strong class="text-slate-200">Idea 2 (Optional)</strong> with the same Project Title, Language, Problem/Purpose, and 4–6 Success Criteria so your teacher can pick the best fit.
+              </p>
+              <div id="ideaCountControlBox" class="space-y-2.5">
+                <!-- Populated by renderIdeaFormCards() -->
+              </div>
+              <div id="secondIdeaEmbeddedSlot">
+                <!-- Populated with Idea 2 (Optional) card when enabled -->
+              </div>
+            </div>
+            ` : ''}
+
+            <!-- 4. College Board Technical Checkpoints -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                   <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i>
-                  3. AP CSP Technical Checkpoints
+                  ${isSecond ? '3.' : '4.'} AP CSP Technical Checkpoints
                 </label>
                 <span class="text-[11px] text-slate-400">Check planned requirements</span>
               </div>
@@ -1382,24 +1411,21 @@
       const draft2 = hasSecondIdea ? captureCurrentIdeaDraft(2) : null;
 
       const grid = document.getElementById('ideasFormGrid');
-      const controlBox = document.getElementById('ideaCountControlBox');
-      const submitBtnText = document.getElementById('submitBtnText');
-
       if (grid) {
-        grid.innerHTML = buildIdeaCardHTML(1, draft1) + (hasSecondIdea ? buildIdeaCardHTML(2, draft2) : '');
+        grid.innerHTML = buildIdeaCardHTML(1, draft1);
       }
+
+      const controlBox = document.getElementById('ideaCountControlBox');
+      const embeddedSlot = document.getElementById('secondIdeaEmbeddedSlot');
+      const submitBtnText = document.getElementById('submitBtnText');
 
       if (controlBox) {
         if (hasSecondIdea) {
           controlBox.innerHTML = `
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-300">Active Ideas: <span class="text-purple-300">2 of 2 (Max)</span></span>
-              <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono font-bold text-[11px]">MAX</span>
+              <span class="font-bold text-slate-300">Active Ideas: <span class="text-purple-300">2 of 2 (Idea 1 + Idea 2 Optional)</span></span>
+              <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono font-bold text-[11px]">IDEA 2 OPEN</span>
             </div>
-            <button type="button" onclick="toggleSecondIdea(false)" class="w-full py-2 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="minus-circle" class="w-4 h-4"></i>
-              <span>Remove Optional 2nd Idea</span>
-            </button>
           `;
         } else {
           controlBox.innerHTML = `
@@ -1407,17 +1433,21 @@
               <span class="font-bold text-slate-300">Active Ideas: <span class="text-cyan-400">1 of 2</span></span>
               <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[11px]">READY</span>
             </div>
-            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>+ Add Optional 2nd Idea (Max 2)</span>
+              <span>+ Open Idea 2 (Optional) Form</span>
             </button>
           `;
         }
       }
 
+      if (embeddedSlot) {
+        embeddedSlot.innerHTML = hasSecondIdea ? buildIdeaCardHTML(2, draft2) : '';
+      }
+
       if (submitBtnText) {
         submitBtnText.textContent = hasSecondIdea
-          ? 'Submit 2 Proposals for Review'
+          ? 'Submit 2 Proposals (Idea 1 + Idea 2) for Review'
           : 'Submit 1 Proposal for Review';
       }
 
@@ -1427,49 +1457,72 @@
     function toggleSecondIdea(enable) {
       hasSecondIdea = Boolean(enable);
       renderIdeaFormCards();
+      if (hasSecondIdea) {
+        setTimeout(() => {
+          const title2 = document.getElementById('idea2_title');
+          if (title2) title2.focus();
+        }, 50);
+      }
     }
 
     function handleFormSubmit(event) {
       event.preventDefault();
 
-      const workMode = document.getElementById('workModeInput').value;
-      const student1Name = document.getElementById('student1Name').value.trim();
-      const student2Name = workMode === 'Pair' ? document.getElementById('student2Name').value.trim() : '';
+      const workMode = document.getElementById('workModeInput')?.value || 'Solo';
+      const student1Name = (document.getElementById('student1Name')?.value || '').trim();
+      const student2Name = workMode === 'Pair'
+        ? (document.getElementById('student2Name')?.value || '').trim()
+        : '';
+
+      if (!student1Name) {
+        showToast('Please enter Student 1 Full Name.');
+        return;
+      }
+      if (workMode === 'Pair' && !student2Name) {
+        showToast('Please enter Partner Full Name (Student 2).');
+        return;
+      }
 
       const collectIdea = (slot) => {
-        const d = captureCurrentIdeaDraft(slot);
-        const criteriaEntries = [
-          d.sc1.trim(),
-          d.sc2.trim(),
-          d.sc3.trim(),
-          d.sc4.trim(),
-          d.sc5.trim(),
-          d.sc6.trim()
-        ].filter(Boolean);
+        const draft = captureCurrentIdeaDraft(slot);
+        if (!draft) return null;
+        const successCriteriaList = [draft.sc1, draft.sc2, draft.sc3, draft.sc4, draft.sc5, draft.sc6]
+          .map(s => (s || '').trim())
+          .filter(Boolean);
 
         return {
           slot,
-          title: d.title.trim(),
-          language: d.language.trim(),
-          problem: d.problem.trim(),
-          successCriteriaList: criteriaEntries,
-          criteria: d.criteria,
+          title: draft.title.trim(),
+          language: draft.language.trim(),
+          problem: draft.problem.trim(),
+          successCriteriaList,
+          criteria: draft.criteria || [],
           status: 'PENDING'
         };
       };
 
-      const ideas = [collectIdea(1)];
+      const idea1 = collectIdea(1);
+      if (!idea1 || !idea1.title || !idea1.language || !idea1.problem || idea1.successCriteriaList.length < 4) {
+        showToast('Please complete Idea 1 and at least 4 Success Criteria.');
+        return;
+      }
+
+      const ideas = [idea1];
       if (hasSecondIdea) {
-        ideas.push(collectIdea(2));
+        const idea2 = collectIdea(2);
+        if (!idea2 || !idea2.title || !idea2.language || !idea2.problem || idea2.successCriteriaList.length < 4) {
+          showToast('Please complete Idea 2 (Optional) and at least 4 Success Criteria, or remove Idea 2.');
+          return;
+        }
+        ideas.push(idea2);
       }
 
       const now = new Date();
       const formattedTime = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
-        ', ' +
-        now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        ', ' + now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
       const newSubmission = {
-        id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         createdAtMs: Date.now(),
         submittedAt: formattedTime,
         workMode,
@@ -1482,23 +1535,23 @@
       submissions.unshift(newSubmission);
       saveSubmissions();
 
-      document.getElementById('proposalForm').reset();
-      setWorkMode('Solo');
+      // Reset form cleanly
+      document.getElementById('proposalForm')?.reset();
       hasSecondIdea = false;
+      setWorkMode('Solo');
       renderIdeaFormCards();
 
-      showToast(`Proposal submitted for ${student1Name}${student2Name ? ' & ' + student2Name : ''}!`);
+      showToast(`Submitted ${ideas.length} idea(s) for ${student1Name}!`);
       switchTab('dashboard');
     }
 
     // -------------------------------------------------------------------------
-    // 6. TEACHER REVIEW DASHBOARD, APPROVAL LOGIC & DETAIL MODAL
+    // 6. TEACHER DASHBOARD & APPROVAL WORKFLOW
     // -------------------------------------------------------------------------
     function getTeamOverallStatus(sub) {
-      const hasApproved = sub.ideas.some(i => i.status === 'APPROVED');
-      if (hasApproved) return 'APPROVED';
-      const allRejected = sub.ideas.length > 0 && sub.ideas.every(i => i.status === 'REJECTED');
-      if (allRejected) return 'REJECTED';
+      const statuses = (sub.ideas || []).map(i => i.status);
+      if (statuses.includes('APPROVED')) return 'APPROVED';
+      if (statuses.length > 0 && statuses.every(s => s === 'REJECTED')) return 'REJECTED';
       return 'PENDING';
     }
 
@@ -1509,19 +1562,19 @@
       let rejected = 0;
 
       submissions.forEach(sub => {
-        const status = getTeamOverallStatus(sub);
-        if (status === 'APPROVED') approved++;
-        else if (status === 'REJECTED') rejected++;
+        const st = getTeamOverallStatus(sub);
+        if (st === 'APPROVED') approved++;
+        else if (st === 'REJECTED') rejected++;
         else pending++;
       });
 
-      const navCount = document.getElementById('navSubmissionCount');
+      const navBadge = document.getElementById('navSubmissionCount');
       const statTotal = document.getElementById('statTotalTeams');
       const statPending = document.getElementById('statPendingCount');
       const statApproved = document.getElementById('statApprovedCount');
       const statRejected = document.getElementById('statRejectedCount');
 
-      if (navCount) navCount.textContent = total;
+      if (navBadge) navBadge.textContent = total;
       if (statTotal) statTotal.textContent = total;
       if (statPending) statPending.textContent = pending;
       if (statApproved) statApproved.textContent = approved;
@@ -1542,33 +1595,49 @@
       renderDashboard();
     }
 
+    function renderIdeaStatusBadge(status) {
+      if (status === 'APPROVED') {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">FINALIZED &amp; APPROVED</span>`;
+      }
+      if (status === 'REJECTED') {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">REJECTED / NOT SELECTED</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">PENDING REVIEW</span>`;
+    }
+
     function decideIdea(subId, slot, decision) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
 
       if (decision === 'APPROVED') {
+        // Finalize this idea and mark any other idea on the team as REJECTED (not selected)
         sub.ideas.forEach(idea => {
-          idea.status = idea.slot === slot ? 'APPROVED' : 'REJECTED';
+          idea.status = (idea.slot === slot) ? 'APPROVED' : 'REJECTED';
         });
-        showToast(`Approved Idea #${slot} for ${sub.student1Name}!`);
-      } else if (decision === 'REJECTED') {
-        const target = sub.ideas.find(i => i.slot === slot);
-        if (target) target.status = 'REJECTED';
-        showToast(`Marked Idea #${slot} as Rejected / Needs Revision.`);
+        showToast(`Finalized Idea #${slot} for ${sub.student1Name}!`);
       } else {
-        sub.ideas.forEach(i => { i.status = 'PENDING'; });
-        showToast(`Reset decision status to Pending Review.`);
+        const target = sub.ideas.find(i => i.slot === slot);
+        if (target) target.status = decision;
+        showToast(decision === 'REJECTED' ? `Marked Idea #${slot} as Rejected.` : `Reset Idea #${slot} to Pending.`);
       }
 
       saveSubmissions();
       renderDashboard();
     }
 
-    function updateTeacherFeedback(subId, value) {
+    function updateTeacherFeedback(subId, text) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
-      sub.teacherFeedback = value;
+      sub.teacherFeedback = text;
       saveSubmissions();
+    }
+
+    function saveTeacherFeedbackWithToast(subId) {
+      const box = document.getElementById(`feedbackBox_${subId}`);
+      if (box) {
+        updateTeacherFeedback(subId, box.value);
+        showToast('Teacher feedback saved!');
+      }
     }
 
     function deleteSubmission(subId) {
@@ -1576,7 +1645,7 @@
       if (!sub) return;
       openConfirmModal(
         'Delete Student Proposal?',
-        `Are you sure you want to remove the proposal submitted by ${sub.student1Name}${sub.student2Name ? ' & ' + sub.student2Name : ''}? This cannot be undone.`,
+        `Are you sure you want to permanently delete the proposal submitted by ${sub.student1Name}?`,
         () => {
           submissions = submissions.filter(s => s.id !== subId);
           saveSubmissions();
@@ -1587,20 +1656,21 @@
       );
     }
 
-    function renderIdeaStatusBadge(status) {
-      if (status === 'APPROVED') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1">
-          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> APPROVED
-        </span>`;
+    function loadSampleSubmissionsForRoom() {
+      const existingIds = new Set(submissions.map(s => s.id));
+      let added = 0;
+      SAMPLE_SUBMISSIONS.forEach(sample => {
+        if (!existingIds.has(sample.id)) {
+          submissions.push(JSON.parse(JSON.stringify(sample)));
+          added++;
+        }
+      });
+      if (added === 0) {
+        submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
       }
-      if (status === 'REJECTED') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-500/30 inline-flex items-center gap-1">
-          <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> NOT SELECTED / REJECTED
-        </span>`;
-      }
-      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
-        <i data-lucide="clock" class="w-3.5 h-3.5"></i> PENDING REVIEW
-      </span>`;
+      saveSubmissions();
+      renderDashboard();
+      showToast(`Loaded sample teams into ${currentRoomCode}!`);
     }
 
     function renderDashboard() {
@@ -1628,14 +1698,22 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center space-y-2">
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center space-y-3">
             <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
               <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
             <h3 class="text-base font-bold text-white">No Matching Student Proposals</h3>
             <p class="text-xs text-slate-400 max-w-md mx-auto">
-              No submissions match your active filter in Room <strong class="text-cyan-400">${escapeHTML(currentRoomCode)}</strong>.
+              No submissions match your active filter in Class <strong class="text-cyan-400">${escapeHTML(currentRoomCode)}</strong>.
             </p>
+            <div class="pt-1 flex justify-center gap-2">
+              <button type="button" onclick="setStatusFilter('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">
+                Show All
+              </button>
+              <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+                Load Sample Teams
+              </button>
+            </div>
           </div>
         `;
         if (window.lucide) lucide.createIcons();
@@ -1693,11 +1771,11 @@
               </div>
 
               <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve Idea #${idea.slot}
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold ${idea.status === 'APPROVED' ? 'bg-emerald-400 text-slate-950 ring-2 ring-emerald-300' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'} inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${idea.status === 'APPROVED' ? `Finalized Idea #${idea.slot}` : `Select & Finalize Idea #${idea.slot}`}
                 </button>
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 inline-flex items-center justify-center gap-1 transition cursor-pointer">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i> Reject
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold ${idea.status === 'REJECTED' ? 'bg-rose-500 text-white' : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30'} inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Reject
                 </button>
                 ${idea.status !== 'PENDING' ? `
                   <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
@@ -1737,11 +1815,17 @@
                 ${ideasHTML}
               </div>
 
-              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1.5">
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  Teacher Feedback &amp; Scope Guidance
-                </label>
+              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="feedbackBox_${sub.id}" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                    Teacher Feedback &amp; Scope Guidance
+                  </label>
+                  <button type="button" onclick="saveTeacherFeedbackWithToast('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold cursor-pointer transition">
+                    Save Note
+                  </button>
+                </div>
                 <textarea
+                  id="feedbackBox_${sub.id}"
                   rows="2"
                   onchange="updateTeacherFeedback('${sub.id}', this.value)"
                   placeholder="Enter approval notes, scope adjustments, or revision feedback for ${teamTitle}..."
