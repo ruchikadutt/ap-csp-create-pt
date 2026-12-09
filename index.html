@@ -70,30 +70,23 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
-                AP CSP Create PT <span class="text-cyan-400">Studio</span>
-              </h1>
-              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                Min 1 &bull; Max 2 Ideas &bull; Max 2 / Team
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">AP CSP Create PT Studio</h1>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                2026–2027 Cohort
               </span>
+              <button type="button" onclick="toggleShareModal(true)" title="Change Class Room Code" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition cursor-pointer">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span id="syncModeText" class="hidden sm:inline text-slate-400">Class:</span>
+                <span id="activeRoomBadge">CSP-2026-2027</span>
+              </button>
             </div>
-            <p class="text-xs text-slate-400">
-              First Draft: <strong class="text-amber-300">29 Jan 2027</strong> &bull; Final Submission: <strong class="text-emerald-300">1 March 2027</strong>
-            </p>
+            <p class="text-xs text-slate-400 hidden sm:block">College Board Create Performance Task &bull; Kickoff, Idea Selection &amp; Milestone Tracker</p>
           </div>
         </div>
 
-        <!-- View Switcher & Utility Actions -->
+        <!-- Primary Navigation & Quick Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Room Code Badge -->
-          <div id="syncStatusPill" onclick="toggleShareModal(true)" title="Click to configure Class Room Code & Share Links" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 flex items-center gap-2 cursor-pointer hover:border-cyan-500/50 transition">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="syncModeText" class="hidden sm:inline text-emerald-300 font-bold">Live Sync</span>
-            <span id="activeRoomBadge" class="font-mono text-xs font-bold text-cyan-300">CSP-2026-2027</span>
-          </div>
-
-          <!-- Segmented Pill Switcher -->
-          <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
             <button id="tabSubmitBtn" type="button" onclick="switchTab('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>Student Kickoff</span>
@@ -387,6 +380,9 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="manualCloudSyncNow()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+          </button>
           <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition">
             <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i> Load Sample Teams
           </button>
@@ -778,37 +774,62 @@
       appId: typeof __app_id !== 'undefined' ? __app_id : 'ap-csp-pt-studio-2027',
       unsubscribe: null,
       pollTimer: null,
+      eventSource: null,
       readyPromise: null
     };
 
-    // Zero-config cloud relay fallback for GitHub Pages (works out-of-the-box across all student & teacher devices)
-    function getRelayEndpoint(roomCode) {
-      const safeRoom = encodeURIComponent((roomCode || 'CSP-2026-2027').toLowerCase());
-      return `https://kvdb.io/A2x9K7mP4qR8vN3wL6tY1z/${safeRoom}_proposals`;
+    // Proven CORS-enabled live pub/sub + persistent history stream for GitHub Pages (zero API keys needed)
+    function getLiveTopicUrl(roomCode, suffix = '') {
+      const safeRoom = (roomCode || 'CSP-2026-2027').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      return `https://ntfy.sh/ap_csp_pt_studio_2027_${safeRoom}${suffix}`;
     }
 
-    async function fetchRelayRoom(roomCode) {
+    function applyCloudEventLog(events, existingList = []) {
+      const map = new Map(existingList.map(item => [item.id, item]));
+      events.forEach(ev => {
+        if (!ev || typeof ev !== 'object') return;
+        if (ev.op === 'upsert' && ev.sub && ev.sub.id && ev.sub.student1Name && Array.isArray(ev.sub.ideas)) {
+          const prev = map.get(ev.sub.id);
+          if (!prev || (ev.sub.updatedAtMs || 0) >= (prev.updatedAtMs || 0)) {
+            map.set(ev.sub.id, ev.sub);
+          }
+        } else if (ev.op === 'delete' && ev.subId) {
+          map.delete(ev.subId);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+
+    async function fetchLiveHistory(roomCode) {
       try {
-        const res = await fetch(getRelayEndpoint(roomCode), {
+        const res = await fetch(getLiveTopicUrl(roomCode, '/json?poll=1&since=all'), {
           method: 'GET',
-          headers: { 'Accept': 'application/json' },
           cache: 'no-store'
         });
-        if (res.status === 404) return [];
         if (!res.ok) return null;
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
+        const text = await res.text();
+        if (!text.trim()) return [];
+        const events = [];
+        text.trim().split('\n').forEach(line => {
+          try {
+            const packet = JSON.parse(line);
+            if (packet && packet.event === 'message' && packet.message) {
+              const payload = JSON.parse(packet.message);
+              events.push(payload);
+            }
+          } catch (e) {}
+        });
+        return events;
       } catch (e) {
         return null;
       }
     }
 
-    async function pushRelayRoom(roomCode, list) {
+    async function publishLiveEvent(roomCode, eventPayload) {
       try {
-        const res = await fetch(getRelayEndpoint(roomCode), {
+        const res = await fetch(getLiveTopicUrl(roomCode), {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(list)
+          body: JSON.stringify(eventPayload)
         });
         return res.ok;
       } catch (e) {
@@ -840,19 +861,19 @@
           }
         }
       } catch (err) {
-        console.warn('Firebase init skipped, using GitHub Pages live cloud relay:', err);
+        console.warn('Firebase init skipped, using GitHub Pages live cloud stream:', err);
       }
 
-      // 2. Fallback to zero-config Live Cloud Relay (works automatically on GitHub Pages)
+      // 2. Fallback to zero-config CORS-enabled live cloud stream (works on GitHub Pages across all devices)
       try {
-        const probe = await fetchRelayRoom('CSP-2026-2027');
+        const probe = await fetchLiveHistory('CSP-2026-2027');
         if (probe !== null) {
           window.__cloudSync.enabled = true;
-          window.__cloudSync.mode = 'relay';
+          window.__cloudSync.mode = 'ntfy';
           return true;
         }
       } catch (err) {
-        console.warn('Relay unavailable, using local storage:', err);
+        console.warn('Live cloud stream unavailable, using local storage:', err);
       }
 
       return false;
@@ -877,12 +898,9 @@
         }
       }
 
-      if (window.__cloudSync.mode === 'relay') {
-        const remoteList = (await fetchRelayRoom(roomCode)) || [];
-        const map = new Map(remoteList.map(item => [item.id, item]));
-        map.set(sub.id, { ...sub, roomCode, updatedAtMs: Date.now() });
-        const merged = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-        return await pushRelayRoom(roomCode, merged);
+      if (window.__cloudSync.mode === 'ntfy') {
+        const stamped = { ...sub, roomCode, updatedAtMs: sub.updatedAtMs || Date.now() };
+        return await publishLiveEvent(roomCode, { op: 'upsert', sub: stamped });
       }
 
       return false;
@@ -903,13 +921,18 @@
         }
       }
 
-      if (window.__cloudSync.mode === 'relay') {
-        const remoteList = (await fetchRelayRoom(roomCode)) || [];
-        const filtered = remoteList.filter(item => item.id !== subId);
-        return await pushRelayRoom(roomCode, filtered);
+      if (window.__cloudSync.mode === 'ntfy') {
+        return await publishLiveEvent(roomCode, { op: 'delete', subId, ts: Date.now() });
       }
 
       return false;
+    };
+
+    window.__cloudSync.fetchNow = async function(roomCode) {
+      if (!window.__cloudSync.enabled || window.__cloudSync.mode !== 'ntfy') return null;
+      const events = await fetchLiveHistory(roomCode);
+      if (!Array.isArray(events)) return null;
+      return applyCloudEventLog(events, []);
     };
 
     window.__cloudSync.subscribeRoom = function(roomCode, onRoomData) {
@@ -920,6 +943,10 @@
       if (window.__cloudSync.pollTimer) {
         clearInterval(window.__cloudSync.pollTimer);
         window.__cloudSync.pollTimer = null;
+      }
+      if (window.__cloudSync.eventSource) {
+        window.__cloudSync.eventSource.close();
+        window.__cloudSync.eventSource = null;
       }
       if (!window.__cloudSync.enabled) return;
 
@@ -945,15 +972,15 @@
         return;
       }
 
-      if (window.__cloudSync.mode === 'relay') {
+      if (window.__cloudSync.mode === 'ntfy') {
         const syncNow = async () => {
-          const remoteList = await fetchRelayRoom(roomCode);
-          if (Array.isArray(remoteList)) {
-            onRoomData(remoteList);
+          const events = await fetchLiveHistory(roomCode);
+          if (Array.isArray(events)) {
+            onRoomData(applyCloudEventLog(events, []));
           }
         };
         syncNow();
-        window.__cloudSync.pollTimer = setInterval(syncNow, 4000);
+        window.__cloudSync.pollTimer = setInterval(syncNow, 3500);
       }
     };
 
@@ -1149,7 +1176,6 @@
       if (!window.__cloudSync || !window.__cloudSync.enabled) return;
       window.__cloudSync.subscribeRoom(roomCode, (cloudList) => {
         if (Array.isArray(cloudList)) {
-          // Merge remote items (preferring newer updatedAtMs) with any unsynced local items
           const cloudMap = new Map(cloudList.map(item => [item.id, item]));
           let hasLocalOnly = false;
           submissions.forEach(localItem => {
@@ -1167,17 +1193,41 @@
           submissions = mergedList;
           if (changed || hasLocalOnly) {
             saveSubmissions();
-            if (isTeacherUnlocked && !document.getElementById('dashboardView').classList.contains('hidden')) {
-              renderDashboard();
-            }
+          }
+          updateBadgesAndStats();
+          if (!document.getElementById('dashboardView').classList.contains('hidden')) {
+            renderDashboard();
           }
         }
       });
     }
 
+    async function manualCloudSyncNow() {
+      if (!window.__cloudSync || !window.__cloudSync.enabled) {
+        showToast('Live cloud unavailable on this network—use Import Sync Link or .JSON.');
+        return;
+      }
+      showToast('Syncing live student responses...');
+      if (typeof window.__cloudSync.fetchNow === 'function') {
+        const latest = await window.__cloudSync.fetchNow(currentRoomCode);
+        if (Array.isArray(latest)) {
+          const map = new Map(latest.map(item => [item.id, item]));
+          submissions.forEach(localItem => {
+            if (!map.has(localItem.id)) {
+              map.set(localItem.id, localItem);
+              window.__cloudSync.saveOne(currentRoomCode, localItem);
+            }
+          });
+          submissions = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          saveSubmissions();
+          renderDashboard();
+          showToast(`Synced! ${submissions.length} team proposal(s) up to date.`);
+        }
+      }
+    }
+
     function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1187,8 +1237,8 @@
 
     function getIdeaSuccessCriteria(idea) {
       if (!idea) return [];
-      if (Array.isArray(idea.successCriteriaList)) {
-        return idea.successCriteriaList.filter(Boolean);
+      if (Array.isArray(idea.successCriteriaList) && idea.successCriteriaList.length > 0) {
+        return idea.successCriteriaList;
       }
       if (typeof idea.successCriteria === 'string' && idea.successCriteria.trim()) {
         return idea.successCriteria.split('\n').map(s => s.trim()).filter(Boolean);
@@ -1393,6 +1443,7 @@
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
         startLiveRoomListener(currentRoomCode);
+        manualCloudSyncNow();
         applyRoleVisibility();
         switchTab('dashboard');
         showToast('Teacher Review unlocked! Syncing live class submissions...');
