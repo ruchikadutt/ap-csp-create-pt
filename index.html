@@ -74,7 +74,7 @@
                 AP CSP Create PT <span class="text-cyan-400">Studio</span>
               </h1>
               <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                1–2 Ideas &bull; Max 2 / Team
+                Min 1 &bull; Max 2 Ideas &bull; Max 2 / Team
               </span>
             </div>
             <p class="text-xs text-slate-400">
@@ -95,7 +95,7 @@
           <!-- Segmented Pill Switcher -->
           <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
             <button id="tabSubmitBtn" type="button" onclick="switchTab('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>Student Kickoff</span>
             </button>
             <button id="tabDashboardBtn" type="button" onclick="requestTeacherAccess()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer">
@@ -151,16 +151,16 @@
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono font-bold text-xs flex items-center justify-center">02</span>
             <div>
-              <p class="text-xs font-bold text-white">Idea &amp; 4–6 Criteria</p>
-              <p class="text-[11px] text-slate-400">Purpose + Testable Goals</p>
+              <p class="text-xs font-bold text-white">1–2 Ideas &amp; 4–6 Criteria</p>
+              <p class="text-[11px] text-slate-400">Min 1, Max 2 Ideas + Goals</p>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 hidden sm:block"></i>
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-bold text-xs flex items-center justify-center">03</span>
             <div>
-              <p class="text-xs font-bold text-white">Teacher Sign-Off</p>
-              <p class="text-[11px] text-slate-400">Draft by 29 Jan 2027</p>
+              <p class="text-xs font-bold text-white">Teacher Reviews Both</p>
+              <p class="text-[11px] text-slate-400">Approves 1 &amp; Rejects Other</p>
             </div>
           </div>
         </div>
@@ -365,7 +365,7 @@
           </div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-white">Teacher Review &amp; Idea Finalization Hub</h2>
-            <p class="text-xs text-slate-400">Review student proposals, <strong class="text-emerald-300">Select &amp; Finalize 1 Idea</strong> per team, or <strong class="text-rose-300">Reject</strong> for revision.</p>
+            <p class="text-xs text-slate-400">Compare both student ideas side-by-side, then <strong class="text-emerald-300">Approve &amp; Finalize 1 Idea</strong> (automatically rejecting the other) or <strong class="text-rose-300">Reject</strong> for revision.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -374,6 +374,9 @@
           </button>
           <button type="button" onclick="switchTab('submit')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 inline-flex items-center gap-1.5 cursor-pointer transition">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Student Entry
+          </button>
+          <button type="button" onclick="lockTeacherSession()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock Teacher View
           </button>
         </div>
       </div>
@@ -585,8 +588,8 @@
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm text-white">Teacher Review Access</h3>
-            <p class="text-[11px] text-slate-400">Restricted to Course Instructor</p>
+            <h3 class="font-extrabold text-sm text-white">Teacher Review Password</h3>
+            <p class="text-[11px] text-slate-400">Restricted to Course Instructor Only</p>
           </div>
         </div>
         <button type="button" onclick="closeTeacherPinModal()" class="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">
@@ -595,7 +598,7 @@
       </div>
 
       <p class="text-xs text-slate-300 leading-relaxed">
-        Enter the Teacher Access Code to review student submissions and finalize project ideas.
+        Enter the <strong class="text-amber-300">Teacher Password</strong> to view student proposals, select finalized ideas, or modify review notes.
       </p>
 
       <form onsubmit="verifyTeacherPin(event)" class="space-y-3">
@@ -603,12 +606,13 @@
           <input
             type="password"
             id="teacherPinInput"
+            required
             autocomplete="off"
-            placeholder="Enter Teacher PIN"
+            placeholder="Enter Teacher Password"
             class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
           />
           <p id="teacherPinError" class="hidden text-[11px] text-rose-400 font-semibold mt-1">
-            Incorrect Teacher PIN. Students should use the Student Kickoff tab.
+            Incorrect Teacher Password. Students do not have access to Teacher Review.
           </p>
         </div>
         <div class="flex justify-end gap-2">
@@ -616,7 +620,7 @@
             Cancel
           </button>
           <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">
-            Unlock Teacher View
+            Unlock Teacher Review
           </button>
         </div>
       </form>
@@ -703,8 +707,8 @@
         <div class="flex items-center gap-2.5">
           <i data-lucide="file-badge" class="w-5 h-5 text-indigo-400"></i>
           <div>
-            <h3 class="font-bold text-base">AP CSP Create Performance Task — Student Handbook</h3>
-            <p class="text-xs text-slate-400">Class CSP-2026-2027 &bull; Print or Save as PDF for Reference</p>
+            <h3 class="font-bold text-base">AP CSP Create Performance Task — Official Student Handouts</h3>
+            <p class="text-xs text-slate-400">College Board Student Handouts V.1 &bull; Class CSP-2026-2027</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -718,29 +722,35 @@
       </div>
 
       <div id="handbookPrintBody" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-slate-800 leading-relaxed">
-        <!-- Title Header -->
+        <!-- Cover / Document Title Header -->
         <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <p class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">AP Computer Science Principles &bull; Class CSP-2026-2027</p>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">AP Computer Science Principles &bull; Student Handouts V.1 (Effective Fall 2023)</p>
             <h2 class="text-2xl font-extrabold text-slate-950">Create Performance Task Student Handbook</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Class Room: <strong class="text-slate-900">CSP-2026-2027</strong> &bull; &copy; 2023 College Board</p>
           </div>
-          <div class="text-xs font-semibold text-slate-600 sm:text-right">
+          <div class="text-xs font-semibold text-slate-700 sm:text-right bg-slate-100 px-3 py-2 rounded-xl border border-slate-300">
             <p>First Draft Due: <strong class="text-slate-950">29 Jan 2027</strong></p>
             <p>Final Submission: <strong class="text-slate-950">1 March 2027</strong></p>
           </div>
         </div>
 
-        <!-- 1. Overview & Milestones -->
-        <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">1. Task Overview &amp; Class Milestones</h3>
+        <!-- Section 1: General Requirements & Class Milestones -->
+        <div class="space-y-2.5">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-300 pb-1">1. General Requirements &amp; Class Milestones</h3>
           <p class="text-xs text-slate-700">
-            The Create Performance Task assesses your ability to design and implement a computer program that solves a problem, enables innovation, or explores a personal interest. You will be provided a minimum of <strong>9 hours</strong> of dedicated class time.
+            Programming is a collaborative and creative process that brings ideas to life through the development of software. In the Create performance task, you will design and implement a program that might solve a problem, enable innovation, explore personal interests, or express creativity. You will be provided with a <strong>minimum of 9 hours of class time</strong> to complete and submit:
           </p>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-800 font-medium">
+            <li><strong>Final program code</strong> (created independently or collaboratively with up to 1 partner)</li>
+            <li><strong>A video</strong> that displays the running of your program and demonstrates functionality you developed (created strictly independently)</li>
+            <li><strong>Code Segments for your Personalized Project Reference</strong> (created strictly independently)</li>
+          </ul>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
               <p class="text-[11px] font-bold uppercase text-indigo-700">Phase 1 &bull; Kickoff</p>
               <p class="text-xs font-extrabold text-slate-900">Proposal &amp; 4–6 Criteria</p>
-              <p class="text-[11px] text-slate-600">Submit 1–2 project ideas and receive teacher approval before coding.</p>
+              <p class="text-[11px] text-slate-600">Submit 1–2 project concepts and receive teacher approval before coding.</p>
             </div>
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
               <p class="text-[11px] font-bold uppercase text-amber-800">Phase 2 &bull; 29 Jan 2027</p>
@@ -755,71 +765,103 @@
           </div>
         </div>
 
-        <!-- 2. Collaboration & Academic Integrity -->
-        <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">2. Collaboration Policy (Maximum 2 Students)</h3>
-          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-700">
-            <li><strong>Team Size:</strong> You may work independently (Solo) or with <strong>one partner</strong> (Pair &mdash; maximum 2 students).</li>
-            <li><strong>Where Collaboration Is Allowed:</strong> You may collaborate with your partner <strong>ONLY</strong> while developing the <strong>Program Code</strong> (Component A).</li>
-            <li><strong>Strictly Individual Work:</strong> Your <strong>Video</strong> (Component B) and <strong>Personalized Project Reference</strong> (Component C) must be created 100% independently without assistance from your partner or anyone else.</li>
-            <li><strong>Attribution:</strong> Any external libraries, starter code, or AI/online snippets used must be clearly cited with comments in your full Program Code PDF (never in the PPR screenshots).</li>
-          </ul>
-        </div>
-
-        <!-- 3. Six Required Program Code Checkpoints -->
-        <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">3. Six Required Program Code Elements</h3>
+        <!-- Section 2: Component A — Program Code -->
+        <div class="space-y-2.5">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-300 pb-1">2. Component A: Program Code (Created Independently or Collaboratively)</h3>
+          <p class="text-xs text-slate-700">
+            Submit <strong>one PDF file</strong> that contains all of your program code (including comments). Include comments or acknowledgments for any part of the submitted program code written by someone other than you and/or your collaborative partner(s). Text-based code may be printed/saved to PDF; block-based code screen captures must not be blurry and text must be <strong>at least 10 pt font size</strong>.
+          </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>1. Program Input:</strong> Accepts input from a user (clicks, keyboard), device sensor, file, or online data stream that affects program behavior.
+              <strong>&#9744; 1. Program Input:</strong> Instructions for input from the user (including user actions that trigger events), a device, an online data stream, or a file.
             </div>
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>2. List / Collection:</strong> Stores multiple data items in a list/array and uses that list to manage complexity (not just simple parallel variables).
+              <strong>&#9744; 2. List / Collection Type:</strong> Use of at least one list (ordered sequence of elements) or collection type (lists, arrays, databases, sets) stored and used to manage program complexity.
             </div>
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>3. Student-Developed Procedure:</strong> Defines a custom procedure/function with a clear name, return type (if needed), and at least one parameter.
+              <strong>&#9744; 3. Student-Developed Procedure:</strong> Defines the procedure's name, return type (if necessary), and one or more parameters. <em>(Built-in procedures, event handlers, or main methods do not count.)</em>
             </div>
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>4. Algorithm Inside Procedure:</strong> Combines <strong>sequencing</strong>, <strong>selection</strong> (<code>if/else</code>), and <strong>iteration</strong> (<code>for/while</code> loop) inside your procedure.
+              <strong>&#9744; 4. Algorithm Inside Procedure:</strong> An algorithm that includes <strong>sequencing</strong>, <strong>selection</strong>, and <strong>iteration</strong> in the body of the selected procedure.
             </div>
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>5. Procedure Call:</strong> Explicitly calls your student-developed procedure and passes an argument that influences execution.
+              <strong>&#9744; 5. Procedure Calls:</strong> Explicit calls to your student-developed procedure in your program.
             </div>
             <div class="p-2.5 rounded-lg border border-slate-300">
-              <strong>6. Program Output:</strong> Produces visual, textual, or audible output based on the program's inputs and list processing.
+              <strong>&#9744; 6. Program Output:</strong> Instructions for output (tactile, audible, visual, or textual) based on input and program functionality.
             </div>
           </div>
         </div>
 
-        <!-- 4. Final Digital Portfolio Deliverables -->
+        <!-- Section 3: Component B & Component C -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border border-slate-300 bg-slate-50 space-y-2">
+            <h3 class="text-sm font-extrabold text-slate-950 uppercase">3. Component B: Video (Strictly Individual)</h3>
+            <p class="text-xs text-slate-700">Submit one video file demonstrating your program running:</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+              <li><strong>Must show:</strong> Input to your program, at least one aspect of functionality, and output produced.</li>
+              <li><strong>May NOT contain:</strong> Any distinguishing information about yourself or voice narration (text captions are encouraged).</li>
+              <li><strong>Format &amp; Limits:</strong> <code>.webm, .mp4, .wmv, .avi, or .mov</code> &bull; <strong>&le; 1 minute</strong> &bull; <strong>&le; 30 MB</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl border border-rose-300 bg-rose-50/70 space-y-2">
+            <h3 class="text-sm font-extrabold text-rose-950 uppercase">4. Component C: Personalized Project Reference (Individual)</h3>
+            <p class="text-xs text-rose-900">
+              Capture 4 clear code segments (&ge; 10-pt font, not blurry) for exam day. <strong>CRITICAL: Must NOT include any comments or course content</strong>, or your Create PT &amp; written response receive a score of <strong>0</strong>.
+            </p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-rose-950">
+              <li><strong>Procedure (i &amp; ii):</strong> (i) Student-developed procedure definition (name, return type, &ge;1 parameter, sequencing + selection + iteration) &amp; (ii) Call to that procedure.</li>
+              <li><strong>List (i &amp; ii):</strong> (i) How data are stored in the list &amp; (ii) Data in the same list being used to fulfill the program's purpose.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 4: Academic Integrity, Generative AI & Code Attribution -->
+        <div class="space-y-2.5">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-300 pb-1">5. Academic Integrity, Generative AI &amp; Code Attribution</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl border border-slate-300 space-y-1">
+              <p class="font-extrabold text-slate-900">Plagiarism &amp; Acceptable Generative AI Use</p>
+              <p class="text-slate-700">
+                Using code, media, or data created by someone else or with generative AI tools without acknowledgment is plagiarism and results in a <strong>score of 0</strong>. Generative AI tools are permitted as supplementary resources for understanding principles, assisting in code development, and debugging—provided you cite them, review/understand all code, and can explain it on the AP Exam.
+              </p>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-300 bg-slate-50 space-y-1">
+              <p class="font-extrabold text-slate-900">Required Attribution Comment Templates (Component A)</p>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                <li><strong>Teacher starter code:</strong> <code>This code was provided as starter code by my teacher.</code></li>
+                <li><strong>API / open-source code:</strong> <code>This code was made freely available by [source of code].</code></li>
+                <li><strong>Generative AI assistance:</strong> <code>This code was generated using [Generative AI Tool Name].</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Official Administration Rules (May Not vs. May) -->
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">4. Final AP Digital Portfolio Deliverables</h3>
-          <table class="w-full text-left border-collapse border border-slate-300 text-xs">
-            <thead>
-              <tr class="bg-slate-100">
-                <th class="border border-slate-300 p-2 font-extrabold">Component</th>
-                <th class="border border-slate-300 p-2 font-extrabold">Format &amp; Limits</th>
-                <th class="border border-slate-300 p-2 font-extrabold">Key Rules</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 p-2 font-bold">A. Program Code</td>
-                <td class="border border-slate-300 p-2">Single <code>.pdf</code> file</td>
-                <td class="border border-slate-300 p-2">Complete source code; cite any external code/libraries in comments.</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 p-2 font-bold">B. Video</td>
-                <td class="border border-slate-300 p-2"><code>.mp4, .mov, .webm, .avi, .wmv</code> (&le; 1 min, &le; 30 MB)</td>
-                <td class="border border-slate-300 p-2">Shows input, functionality, and output running. No voice narration or student name/face.</td>
-              </tr>
-              <tr class="bg-rose-50">
-                <td class="border border-slate-300 p-2 font-bold text-rose-900">C. Personalized Project Reference (PPR)</td>
-                <td class="border border-slate-300 p-2">4 Code Screenshots (&ge; 10pt font)</td>
-                <td class="border border-slate-300 p-2 text-rose-900"><strong>ZERO COMMENTS ALLOWED</strong> in PPR screenshots (Procedure def, Procedure call, List creation, List usage).</td>
-              </tr>
-            </tbody>
-          </table>
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-300 pb-1">6. Official Performance Task Administration Rules</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl border border-rose-300 bg-rose-50/40 space-y-1.5">
+              <p class="font-extrabold text-rose-900 uppercase">Once Started, You MAY NOT:</p>
+              <ul class="list-disc pl-4 space-y-1 text-slate-800">
+                <li>Seek assistance writing, revising, debugging, or testing your work from anyone other than your collaborative partner(s).</li>
+                <li>Submit practice performance tasks, AP Central samples, or curriculum provider samples for AP Exam scoring.</li>
+                <li>Include any comments or course content in the screen captures of your Personalized Project Reference (results in score of 0).</li>
+                <li>Collaborate during the creation of your Video or your Personalized Project Reference.</li>
+                <li>Revise your work once you have submitted it as final in the AP Digital Portfolio.</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/40 space-y-1.5">
+              <p class="font-extrabold text-emerald-900 uppercase">Once Started, You MAY:</p>
+              <ul class="list-disc pl-4 space-y-1 text-slate-800">
+                <li>Collaborate with your partner(s) <strong>only</strong> during ideation, development, debugging, and error testing of your program code.</li>
+                <li>Follow a timeline and schedule (First Draft: <strong>29 Jan 2027</strong>; Final: <strong>1 March 2027</strong>) and work outside designated class time.</li>
+                <li>Seek teacher/AP Coordinator help on group formation, resolving partner conflicts, clarifying requirements, or fixing workstation/file issues.</li>
+                <li>Keep a programming journal of design choices made during development and their effect on program function.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1028,37 +1070,32 @@
     // -------------------------------------------------------------------------
     // 2. APPLICATION STATE & STORAGE
     // -------------------------------------------------------------------------
-    const TEACHER_ACCESS_PIN = 'CSP2027';
+    const TEACHER_ACCESS_PASSWORD = 'TEACHER-2027';
     let currentRoomCode = 'CSP-2026-2027';
     let isTeacherUnlocked = false;
     let lastStudentSubmission = null;
     let submissions = [];
-    let hasSecondIdea = false;
     let activeStatusFilter = 'ALL';
     let pendingConfirmCallback = null;
 
-    function getStorageKey(room) {
-      return `ap_csp_create_pt_proposals_${room || currentRoomCode}`;
+    // -------------------------------------------------------------------------
+    // 3. STORAGE & UTILITY HELPERS
+    // -------------------------------------------------------------------------
+    function getStorageKey(roomCode) {
+      return `ap_csp_create_pt_proposals_${roomCode || 'CSP-2026-2027'}`;
     }
 
-    function loadSubmissionsForRoom(room) {
+    function loadSubmissionsForRoom(roomCode) {
       try {
-        const raw = localStorage.getItem(getStorageKey(room));
+        const raw = localStorage.getItem(getStorageKey(roomCode));
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            submissions = parsed;
-            return;
-          }
+          submissions = Array.isArray(parsed) ? parsed : [];
+        } else {
+          submissions = [];
         }
       } catch (err) {
-        console.error('Failed to read localStorage:', err);
-      }
-      // Only populate sample teams in Teacher mode so students never see other students' data
-      if (isTeacherUnlocked && room === 'CSP-2026-2027') {
-        submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
-        saveSubmissions();
-      } else {
+        console.warn('Could not read from localStorage:', err);
         submissions = [];
       }
     }
@@ -1067,14 +1104,11 @@
       try {
         localStorage.setItem(getStorageKey(currentRoomCode), JSON.stringify(submissions));
       } catch (err) {
-        console.error('Failed to write localStorage:', err);
+        console.warn('Could not save to localStorage:', err);
       }
       updateBadgesAndStats();
     }
 
-    // -------------------------------------------------------------------------
-    // 3. UTILITIES & TOAST / CONFIRMATION MODALS
-    // -------------------------------------------------------------------------
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -1086,40 +1120,43 @@
     }
 
     function getIdeaSuccessCriteria(idea) {
-      if (Array.isArray(idea.successCriteriaList) && idea.successCriteriaList.length > 0) {
-        return idea.successCriteriaList.filter(item => item && item.trim() !== '');
+      if (!idea) return [];
+      if (Array.isArray(idea.successCriteriaList)) {
+        return idea.successCriteriaList.filter(Boolean);
       }
-      const fallback = [];
-      if (idea.programInput) fallback.push(`Input: ${idea.programInput}`);
-      if (idea.listAndAlgorithm) fallback.push(`List & Procedure: ${idea.listAndAlgorithm}`);
-      if (idea.programOutput) fallback.push(`Output: ${idea.programOutput}`);
-      if (idea.customCriterion) fallback.push(idea.customCriterion);
-      return fallback;
+      if (typeof idea.successCriteria === 'string' && idea.successCriteria.trim()) {
+        return idea.successCriteria.split('\n').map(s => s.trim()).filter(Boolean);
+      }
+      return [];
     }
 
-    let toastTimeout = null;
+    let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toastBanner');
       const text = document.getElementById('toastMessage');
       if (!banner || !text) return;
       text.textContent = msg;
       banner.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 3200);
+      }, 3400);
     }
 
     function openConfirmModal(title, body, onAccept) {
-      document.getElementById('confirmModalTitle').textContent = title;
-      document.getElementById('confirmModalBody').textContent = body;
+      const modal = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const bodyEl = document.getElementById('confirmModalBody');
+      if (titleEl) titleEl.textContent = title;
+      if (bodyEl) bodyEl.textContent = body;
       pendingConfirmCallback = onAccept;
-      document.getElementById('confirmModal').classList.remove('hidden');
+      if (modal) modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.classList.add('hidden');
       pendingConfirmCallback = null;
     }
 
@@ -1127,10 +1164,10 @@
       const wrapper = document.getElementById('videoEmbedWrapper');
       if (!wrapper) return;
       wrapper.innerHTML = `
-        <div class="p-6 text-center space-y-3 bg-slate-950">
-          <p class="text-xs font-semibold text-slate-300">Video preview unavailable in this browser.</p>
-          <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition">
-            Watch Video on YouTube
+        <div class="p-6 text-center space-y-2 bg-slate-950">
+          <p class="text-xs text-slate-300">Video preview unavailable in this frame.</p>
+          <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-bold">
+            Watch on YouTube
           </a>
         </div>
       `;
@@ -1168,6 +1205,14 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function lockTeacherSession() {
+      isTeacherUnlocked = false;
+      submissions = [];
+      applyRoleVisibility();
+      switchTab('submit');
+      showToast('Teacher Review locked.');
+    }
+
     function requestTeacherAccess() {
       if (isTeacherUnlocked) {
         switchTab('dashboard');
@@ -1194,7 +1239,7 @@
       const err = document.getElementById('teacherPinError');
       const entered = (input?.value || '').trim();
 
-      if (entered.toUpperCase() === TEACHER_ACCESS_PIN) {
+      if (entered.toUpperCase() === TEACHER_ACCESS_PASSWORD) {
         isTeacherUnlocked = true;
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
@@ -1354,9 +1399,58 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function snapshotIdeaInputs(slotNum) {
+      const titleEl = document.getElementById(`idea${slotNum}_title`);
+      if (!titleEl) return null;
+      const languageEl = document.getElementById(`idea${slotNum}_language`);
+      const problemEl = document.getElementById(`idea${slotNum}_problem`);
+      const scValues = {};
+      for (let i = 1; i <= 6; i++) {
+        const scEl = document.getElementById(`idea${slotNum}_sc_${i}`);
+        if (scEl) scValues[i] = scEl.value;
+      }
+      const checkedBoxes = document.querySelectorAll(`input[name="idea${slotNum}_criteria"]:checked`);
+      const checkedIds = Array.from(checkedBoxes).map(cb => cb.value);
+
+      return {
+        title: titleEl.value,
+        language: languageEl ? languageEl.value : '',
+        problem: problemEl ? problemEl.value : '',
+        scValues,
+        checkedIds
+      };
+    }
+
+    function restoreIdeaInputs(slotNum, snap) {
+      if (!snap) return;
+      const titleEl = document.getElementById(`idea${slotNum}_title`);
+      const languageEl = document.getElementById(`idea${slotNum}_language`);
+      const problemEl = document.getElementById(`idea${slotNum}_problem`);
+      if (titleEl) titleEl.value = snap.title || '';
+      if (languageEl) languageEl.value = snap.language || '';
+      if (problemEl) problemEl.value = snap.problem || '';
+
+      for (let i = 1; i <= 6; i++) {
+        const scEl = document.getElementById(`idea${slotNum}_sc_${i}`);
+        if (scEl && snap.scValues && snap.scValues[i] !== undefined) {
+          scEl.value = snap.scValues[i];
+        }
+      }
+
+      if (Array.isArray(snap.checkedIds)) {
+        const allBoxes = document.querySelectorAll(`input[name="idea${slotNum}_criteria"]`);
+        allBoxes.forEach(cb => {
+          cb.checked = snap.checkedIds.includes(cb.value);
+        });
+      }
+    }
+
     function toggleSecondIdea(enable) {
-      hasSecondIdea = enable;
+      const snap1 = snapshotIdeaInputs(1);
+      const snap2 = snapshotIdeaInputs(2);
       renderIdeaFormCards();
+      restoreIdeaInputs(1, snap1);
+      if (snap2) restoreIdeaInputs(2, snap2);
       if (enable) {
         setTimeout(() => {
           const title2 = document.getElementById('idea2_title');
@@ -1370,15 +1464,8 @@
       const submitBtnText = document.getElementById('submitBtnText');
       if (!container) return;
 
-      submitBtnText.textContent = hasSecondIdea
-        ? 'Submit Both Proposals (Idea #1 & Idea #2)'
-        : 'Submit 1 Proposal for Review';
-
-      let html = buildIdeaCardHTML(1, true);
-      if (hasSecondIdea) {
-        html += buildIdeaCardHTML(2, false);
-      }
-      container.innerHTML = html;
+      submitBtnText.textContent = 'Submit Proposal(s) for Teacher Review (Min 1, Max 2)';
+      container.innerHTML = buildIdeaCardHTML(1, true) + buildIdeaCardHTML(2, false);
 
       if (window.lucide) lucide.createIcons();
     }
@@ -1390,7 +1477,7 @@
 
       const criteriaCheckboxesHTML = TECHNICAL_CRITERIA.map(c => `
         <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-cyan-500/40 cursor-pointer transition">
-          <input type="checkbox" name="idea${slotNum}_criteria" value="${c.id}" checked class="mt-0.5 w-4 h-4 accent-cyan-400 rounded shrink-0 cursor-pointer" />
+          <input type="checkbox" name="idea${slotNum}_criteria" value="${c.id}" ${isPrimary ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-cyan-400 rounded shrink-0 cursor-pointer" />
           <div>
             <p class="text-xs font-bold text-slate-200 leading-tight">${escapeHTML(c.label)}</p>
             <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHTML(c.desc)}</p>
@@ -1399,7 +1486,7 @@
       `).join('');
 
       const successCriteriaInputsHTML = [1, 2, 3, 4, 5, 6].map(num => {
-        const isRequired = num <= 4;
+        const isRequired = isPrimary && num <= 4;
         const placeholders = [
           'e.g., User enters valid input and handles empty/invalid entries without crashing.',
           'e.g., Program stores items in a list and dynamically updates or filters them.',
@@ -1417,93 +1504,64 @@
               type="text"
               id="idea${slotNum}_sc_${num}"
               ${isRequired ? 'required' : ''}
-              placeholder="Criterion #${num}${isRequired ? ' (Required)' : ' (Optional)'}: ${placeholders[num - 1]}"
+              placeholder="Criterion #${num}${isRequired ? ' (Required)' : isPrimary ? ' (Optional)' : ' (At least 4 if submitting Idea 2)'}: ${placeholders[num - 1]}"
               class="flex-1 px-3.5 py-2 bg-slate-950 border ${isRequired ? 'border-slate-700' : 'border-slate-800'} rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
             />
           </div>
         `;
       }).join('');
 
-      const backupIdeaSectionHTML = isPrimary ? `
-        <!-- 3. Backup Project Idea (Optional) -->
-        <div class="pt-3 border-t border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-indigo-300">
-                3. Backup Project Idea <span class="text-slate-400 font-semibold">(Optional)</span>
-              </label>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                Want a fallback option? Add <strong class="text-slate-200">Idea 2 (Optional)</strong> with the same structure below so your teacher can pick the best fit.
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-slate-400">Active Ideas: <strong class="text-white">${hasSecondIdea ? '2 of 2' : '1 of 2'}</strong></span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">READY</span>
-            </div>
-          </div>
-
-          ${!hasSecondIdea ? `
-            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-4 rounded-xl border border-dashed border-indigo-400/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i> + Add Optional 2nd Idea (Max 2)
-            </button>
-          ` : `
-            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
-              <span class="font-semibold flex items-center gap-1.5">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i> Idea 2 (Optional) card is open below.
-              </span>
-              <button type="button" onclick="toggleSecondIdea(false)" class="text-rose-300 hover:text-rose-200 font-bold text-xs cursor-pointer">
-                Remove Idea 2
-              </button>
-            </div>
-          `}
-        </div>
-      ` : '';
-
       return `
         <div id="ideaCardContainer_${slotNum}" class="bg-slate-900 rounded-2xl border ${isPrimary ? 'border-slate-800' : 'border-indigo-500/40'} p-6 space-y-5 shadow-xl shadow-black/20">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
             <div class="flex items-center gap-2.5">
               <span class="px-2.5 py-1 rounded-lg ${accentBadge} border font-mono font-bold text-xs">
-                ${isPrimary ? 'STEP 02 &bull; IDEA #1' : 'IDEA 2 (OPTIONAL)'}
+                ${isPrimary ? 'STEP 02 &bull; IDEA #1 (REQUIRED)' : 'STEP 03 &bull; IDEA #2 (OPTIONAL)'}
               </span>
               <h3 class="text-base sm:text-lg font-extrabold text-white">
-                ${isPrimary ? 'Primary Project Concept' : 'Idea 2 (Optional) — Backup Concept'}
+                ${isPrimary ? 'Project Concept #1' : 'Project Concept #2 (Backup Option)'}
               </h3>
             </div>
-            ${!isPrimary ? `
-              <button type="button" onclick="toggleSecondIdea(false)" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Idea 2
-              </button>
-            ` : ''}
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPrimary ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+              ${isPrimary ? 'Minimum 1 Idea Required' : 'Optional • Leave Blank if Only Submitting 1'}
+            </span>
           </div>
+
+          ${!isPrimary ? `
+            <p class="text-xs text-indigo-200/90 bg-indigo-500/10 border border-indigo-500/25 rounded-xl px-3.5 py-2.5">
+              Fill out <strong class="text-white">Idea #2</strong> the exact same way as Idea #1 if you want your teacher to compare both concepts and approve the strongest one (or leave blank to submit only Idea #1).
+            </p>
+          ` : ''}
 
           <!-- Title & Language -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="idea${slotNum}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                ${isPrimary ? 'Project Title *' : 'Idea 2 (Optional) Project Title *'}
+                ${isPrimary ? 'Idea #1 Project Title *' : 'Idea #2 Project Title (Optional)'}
               </label>
-              <input type="text" id="idea${slotNum}_title" required placeholder="e.g., Smart Pantry Recipe Tracker" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <input type="text" id="idea${slotNum}_title" ${isPrimary ? 'required' : ''} placeholder="e.g., Smart Pantry Recipe Tracker" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
             </div>
             <div>
-              <label for="idea${slotNum}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Programming Language *</label>
-              <input type="text" id="idea${slotNum}_language" required placeholder="e.g., Python, JavaScript, Snap!, App Inventor" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <label for="idea${slotNum}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Programming Language ${isPrimary ? '*' : '(Optional)'}
+              </label>
+              <input type="text" id="idea${slotNum}_language" ${isPrimary ? 'required' : ''} placeholder="e.g., Python, JavaScript, Snap!, App Inventor" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
             </div>
           </div>
 
           <!-- 1. Problem or Purpose -->
           <div>
             <label for="idea${slotNum}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              1. Problem or Purpose * <span class="text-slate-400 font-normal normal-case">(What problem does it solve or interest does it explore?)</span>
+              1. Problem or Purpose ${isPrimary ? '*' : ''} <span class="text-slate-400 font-normal normal-case">(What problem does it solve or interest does it explore?)</span>
             </label>
-            <textarea id="idea${slotNum}_problem" rows="2" required placeholder="Describe the real-world problem, innovation, or personal interest your program addresses..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+            <textarea id="idea${slotNum}_problem" rows="2" ${isPrimary ? 'required' : ''} placeholder="Describe the real-world problem, innovation, or personal interest your program addresses..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
           </div>
 
           <!-- 2. Six Success Criteria (At Least 4 Required) -->
           <div class="space-y-2.5 pt-2 border-t border-slate-800">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="block text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                2. Success Criteria * <span class="text-slate-400 font-normal normal-case">(6 slots available &bull; fill in at least 4 testable outcomes)</span>
+                2. Success Criteria ${isPrimary ? '*' : ''} <span class="text-slate-400 font-normal normal-case">(6 slots available &bull; fill in at least 4 testable outcomes)</span>
               </label>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 4 Required &bull; 6 Max
@@ -1514,13 +1572,11 @@
             </div>
           </div>
 
-          ${backupIdeaSectionHTML}
-
-          <!-- AP CSP Technical Checkpoints -->
+          <!-- 3. AP CSP Technical Checkpoints -->
           <div class="pt-3 border-t border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                ${isPrimary ? '4. AP CSP Technical Checkpoints' : '3. AP CSP Technical Checkpoints'}
+                3. AP CSP Technical Checkpoints
               </span>
               <span class="text-[11px] font-semibold text-slate-400">Check planned requirements</span>
             </div>
@@ -1582,13 +1638,24 @@
         return;
       }
 
-      if (hasSecondIdea) {
-        const idea2 = collectIdeaFromSlot(2);
-        if (idea2.successCriteriaList.length < 4) {
-          showToast('Please enter at least 4 Success Criteria for Idea 2 (Optional).');
+      const idea2Raw = collectIdeaFromSlot(2);
+      const hasAnyIdea2Field = Boolean(
+        idea2Raw.title ||
+        idea2Raw.language ||
+        idea2Raw.problem ||
+        idea2Raw.successCriteriaList.length > 0
+      );
+
+      if (hasAnyIdea2Field) {
+        if (!idea2Raw.title || !idea2Raw.language || !idea2Raw.problem) {
+          showToast('Please complete Title, Language, and Problem/Purpose for Idea #2 (or clear Idea #2 fields to submit only 1 idea).');
           return;
         }
-        ideas.push(idea2);
+        if (idea2Raw.successCriteriaList.length < 4) {
+          showToast('Please enter at least 4 Success Criteria for Idea #2.');
+          return;
+        }
+        ideas.push(idea2Raw);
       }
 
       const now = new Date();
@@ -1612,7 +1679,6 @@
 
       // Reset form cleanly
       document.getElementById('proposalForm')?.reset();
-      hasSecondIdea = false;
       setWorkMode('Solo');
       renderIdeaFormCards();
 
@@ -2167,10 +2233,6 @@
         if (cleaned) currentRoomCode = cleaned;
       }
 
-      if (urlView === 'teacher' || urlView === 'dashboard') {
-        isTeacherUnlocked = true;
-      }
-
       const acceptBtn = document.getElementById('confirmModalAcceptBtn');
       if (acceptBtn) {
         acceptBtn.addEventListener('click', () => {
@@ -2183,11 +2245,11 @@
       updateRoomUI();
       renderIdeaFormCards();
       updateBadgesAndStats();
+      switchTab('submit');
 
-      if (isTeacherUnlocked) {
-        switchTab('dashboard');
-      } else {
-        switchTab('submit');
+      // Even if opened via ?view=teacher URL, require Teacher Password before showing Teacher Review
+      if (urlView === 'teacher' || urlView === 'dashboard') {
+        requestTeacherAccess();
       }
 
       if (window.lucide) lucide.createIcons();
