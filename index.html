@@ -98,17 +98,17 @@
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span>Student Kickoff</span>
             </button>
-            <button id="tabDashboardBtn" type="button" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer">
-              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <button id="tabDashboardBtn" type="button" onclick="requestTeacherAccess()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer">
+              <i id="teacherTabLockIcon" data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
               <span>Teacher Review</span>
-              <span id="navSubmissionCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-extrabold rounded-full bg-slate-800 text-cyan-300">3</span>
+              <span id="navSubmissionCount" class="hidden ml-0.5 px-1.5 py-0.2 text-[11px] font-extrabold rounded-full bg-slate-800 text-cyan-300">0</span>
             </button>
           </div>
 
-          <!-- Share & Sync Hub Button -->
+          <!-- Share & Export Button -->
           <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span>Share &amp; Export</span>
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span id="shareExportBtnLabel">Export (.JSON)</span>
           </button>
 
           <!-- Official Guidelines Button -->
@@ -151,8 +151,8 @@
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono font-bold text-xs flex items-center justify-center">02</span>
             <div>
-              <p class="text-xs font-bold text-white">Idea &amp; 4 Criteria</p>
-              <p class="text-[11px] text-slate-400">Purpose + 4 Testable Goals</p>
+              <p class="text-xs font-bold text-white">Idea &amp; 4–6 Criteria</p>
+              <p class="text-[11px] text-slate-400">Purpose + Testable Goals</p>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 hidden sm:block"></i>
@@ -236,9 +236,33 @@
               <span id="submitBtnText">Submit 1 Proposal for Review</span>
             </button>
           </div>
+
+          <!-- Student-Only Post-Submission Receipt Card (Hidden until student submits) -->
+          <div id="studentReceiptCard" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-extrabold text-white">Proposal Saved &amp; Ready to Turn In!</h3>
+                  <p id="studentReceiptSummary" class="text-xs text-emerald-200/90 mt-0.5"></p>
+                </div>
+              </div>
+              <button type="button" onclick="document.getElementById('studentReceiptCard').classList.add('hidden')" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="exportSingleStudentJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Download My Proposal (.JSON)
+              </button>
+              <span class="text-[11px] text-slate-300">Attach this <code class="font-mono text-emerald-300">.json</code> file to your Google Classroom / Canvas assignment.</span>
+            </div>
+          </div>
         </form>
 
-        <!-- RIGHT COLUMN (4 Cols): Video Guide, Timeline Milestones & Optional 2nd Idea -->
+        <!-- RIGHT COLUMN (4 Cols): Video Guide & Timeline Milestones -->
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
           <!-- Right-Side Walkthrough Video Card -->
@@ -288,7 +312,7 @@
               <div class="relative">
                 <span class="w-3 h-3 rounded-full bg-cyan-400 ring-4 ring-slate-900 absolute -left-[27px] top-1"></span>
                 <p class="text-[11px] font-mono font-bold uppercase text-cyan-400">Now &bull; Phase 1</p>
-                <p class="text-xs font-bold text-white">Proposal &amp; 4 Success Criteria</p>
+                <p class="text-xs font-bold text-white">Proposal &amp; 4–6 Success Criteria</p>
                 <p class="text-[11px] text-slate-400">Get teacher approval before building.</p>
               </div>
 
@@ -315,7 +339,7 @@
                   </span>
                 </div>
                 <p class="text-xs font-bold text-white mt-0.5">Code PDF, Video (&le;1m) &amp; PPR</p>
-                <p class="text-[11px] text-slate-400">All 4 success criteria verified.</p>
+                <p class="text-[11px] text-slate-400">All success criteria verified.</p>
               </div>
             </div>
 
@@ -452,7 +476,7 @@
           </div>
           <div>
             <h3 class="font-bold text-base text-white">Class Sharing &amp; Proposal Export Hub</h3>
-            <p class="text-xs text-slate-400">Share direct student links or export/merge student JSON proposal files</p>
+            <p class="text-xs text-slate-400">Share direct student links or export student JSON proposal files</p>
           </div>
         </div>
         <button type="button" onclick="toggleShareModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
@@ -498,8 +522,8 @@
             </div>
           </div>
 
-          <div class="space-y-1 pt-1">
-            <span class="text-[11px] font-bold text-emerald-300">Teacher Review Link (Bookmark for Grading):</span>
+          <div id="teacherOnlyShareLinkRow" class="hidden space-y-1 pt-1">
+            <span class="text-[11px] font-bold text-emerald-300">Teacher Review Link (Private — Do Not Share With Students):</span>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="shareTeacherUrlInput" readonly class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none" />
               <button type="button" onclick="copyShareUrl('shareTeacherUrlInput', 'Teacher link copied!')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
@@ -510,22 +534,22 @@
         </div>
 
         <!-- 3. Student JSON Export & Teacher Merge -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div id="shareJsonGrid" class="grid grid-cols-1 gap-4">
           <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <i data-lucide="file-down" class="w-4 h-4"></i> Student Export (.JSON)
+                <i data-lucide="file-down" class="w-4 h-4"></i> Export Proposal (.JSON)
               </h4>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Students download their proposal <code class="font-mono bg-slate-900 text-slate-200 px-1 rounded">.json</code> file to submit on Google Classroom / Canvas.
+              <p id="exportJsonDesc" class="text-xs text-slate-400 leading-relaxed">
+                Download your proposal <code class="font-mono bg-slate-900 text-slate-200 px-1 rounded">.json</code> file to submit on Google Classroom / Canvas.
               </p>
             </div>
-            <button type="button" onclick="exportProposalsJSON()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <button type="button" onclick="handleSmartJsonExport()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="download" class="w-4 h-4"></i> Download Proposal (.JSON)
             </button>
           </div>
 
-          <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2.5 flex flex-col justify-between">
+          <div id="teacherOnlyImportCard" class="hidden p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                 <i data-lucide="file-up" class="w-4 h-4"></i> Teacher Import &amp; Merge (.JSON)
@@ -547,6 +571,55 @@
           Done
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1B: TEACHER ACCESS PIN VERIFICATION                               -->
+  <!-- ======================================================================= -->
+  <div id="teacherPinModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-w-sm w-full p-6 space-y-4 text-slate-100">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm text-white">Teacher Review Access</h3>
+            <p class="text-[11px] text-slate-400">Restricted to Course Instructor</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTeacherPinModal()" class="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Enter the Teacher Access Code to review student submissions and finalize project ideas.
+      </p>
+
+      <form onsubmit="verifyTeacherPin(event)" class="space-y-3">
+        <div>
+          <input
+            type="password"
+            id="teacherPinInput"
+            autocomplete="off"
+            placeholder="Enter Teacher PIN"
+            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+          />
+          <p id="teacherPinError" class="hidden text-[11px] text-rose-400 font-semibold mt-1">
+            Incorrect Teacher PIN. Students should use the Student Kickoff tab.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeTeacherPinModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">
+            Unlock Teacher View
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -955,35 +1028,17 @@
     // -------------------------------------------------------------------------
     // 2. APPLICATION STATE & STORAGE
     // -------------------------------------------------------------------------
+    const TEACHER_ACCESS_PIN = 'CSP2027';
     let currentRoomCode = 'CSP-2026-2027';
+    let isTeacherUnlocked = false;
+    let lastStudentSubmission = null;
     let submissions = [];
     let hasSecondIdea = false;
     let activeStatusFilter = 'ALL';
     let pendingConfirmCallback = null;
 
     function getStorageKey(room) {
-      return `ap_csp_create_pt_proposals_${room}`;
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg) {
-      const banner = document.getElementById('toastBanner');
-      const label = document.getElementById('toastMessage');
-      if (!banner || !label) return;
-      label.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 3400);
+      return `ap_csp_create_pt_proposals_${room || currentRoomCode}`;
     }
 
     function loadSubmissionsForRoom(room) {
@@ -999,7 +1054,8 @@
       } catch (err) {
         console.error('Failed to read localStorage:', err);
       }
-      if (room === 'CSP-2026-2027') {
+      // Only populate sample teams in Teacher mode so students never see other students' data
+      if (isTeacherUnlocked && room === 'CSP-2026-2027') {
         submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
         saveSubmissions();
       } else {
@@ -1011,23 +1067,151 @@
       try {
         localStorage.setItem(getStorageKey(currentRoomCode), JSON.stringify(submissions));
       } catch (err) {
-        console.error('Failed to save to localStorage:', err);
+        console.error('Failed to write localStorage:', err);
       }
       updateBadgesAndStats();
     }
 
     // -------------------------------------------------------------------------
-    // 3. VIDEO EMBED FALLBACK
+    // 3. UTILITIES & TOAST / CONFIRMATION MODALS
     // -------------------------------------------------------------------------
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getIdeaSuccessCriteria(idea) {
+      if (Array.isArray(idea.successCriteriaList) && idea.successCriteriaList.length > 0) {
+        return idea.successCriteriaList.filter(item => item && item.trim() !== '');
+      }
+      const fallback = [];
+      if (idea.programInput) fallback.push(`Input: ${idea.programInput}`);
+      if (idea.listAndAlgorithm) fallback.push(`List & Procedure: ${idea.listAndAlgorithm}`);
+      if (idea.programOutput) fallback.push(`Output: ${idea.programOutput}`);
+      if (idea.customCriterion) fallback.push(idea.customCriterion);
+      return fallback;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function openConfirmModal(title, body, onAccept) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalBody').textContent = body;
+      pendingConfirmCallback = onAccept;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
     function handleVideoEmbedError() {
-      const mainCard = document.getElementById('mainVideoCard');
-      if (mainCard) mainCard.classList.add('hidden');
+      const wrapper = document.getElementById('videoEmbedWrapper');
+      if (!wrapper) return;
+      wrapper.innerHTML = `
+        <div class="p-6 text-center space-y-3 bg-slate-950">
+          <p class="text-xs font-semibold text-slate-300">Video preview unavailable in this browser.</p>
+          <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition">
+            Watch Video on YouTube
+          </a>
+        </div>
+      `;
     }
 
     // -------------------------------------------------------------------------
     // 4. NAVIGATION, MODALS & ROOM URL MANAGEMENT
     // -------------------------------------------------------------------------
+    function applyRoleVisibility() {
+      const navCount = document.getElementById('navSubmissionCount');
+      const lockIcon = document.getElementById('teacherTabLockIcon');
+      const teacherLinkRow = document.getElementById('teacherOnlyShareLinkRow');
+      const teacherImportCard = document.getElementById('teacherOnlyImportCard');
+      const shareJsonGrid = document.getElementById('shareJsonGrid');
+      const shareExportBtnLabel = document.getElementById('shareExportBtnLabel');
+      const exportJsonDesc = document.getElementById('exportJsonDesc');
+
+      if (isTeacherUnlocked) {
+        if (navCount) navCount.classList.remove('hidden');
+        if (lockIcon) lockIcon.setAttribute('data-lucide', 'layout-dashboard');
+        if (teacherLinkRow) teacherLinkRow.classList.remove('hidden');
+        if (teacherImportCard) teacherImportCard.classList.remove('hidden');
+        if (shareJsonGrid) shareJsonGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        if (shareExportBtnLabel) shareExportBtnLabel.textContent = 'Share & Sync';
+        if (exportJsonDesc) exportJsonDesc.textContent = 'Export all class proposals as a backup .json file.';
+      } else {
+        if (navCount) navCount.classList.add('hidden');
+        if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
+        if (teacherLinkRow) teacherLinkRow.classList.add('hidden');
+        if (teacherImportCard) teacherImportCard.classList.add('hidden');
+        if (shareJsonGrid) shareJsonGrid.className = 'grid grid-cols-1 gap-4';
+        if (shareExportBtnLabel) shareExportBtnLabel.textContent = 'Export (.JSON)';
+        if (exportJsonDesc) exportJsonDesc.textContent = 'Download your proposal .json file to submit on Google Classroom / Canvas.';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function requestTeacherAccess() {
+      if (isTeacherUnlocked) {
+        switchTab('dashboard');
+        return;
+      }
+      const modal = document.getElementById('teacherPinModal');
+      const input = document.getElementById('teacherPinInput');
+      const err = document.getElementById('teacherPinError');
+      if (err) err.classList.add('hidden');
+      if (input) input.value = '';
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => { if (input) input.focus(); }, 50);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeTeacherPinModal() {
+      const modal = document.getElementById('teacherPinModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function verifyTeacherPin(event) {
+      event.preventDefault();
+      const input = document.getElementById('teacherPinInput');
+      const err = document.getElementById('teacherPinError');
+      const entered = (input?.value || '').trim();
+
+      if (entered.toUpperCase() === TEACHER_ACCESS_PIN) {
+        isTeacherUnlocked = true;
+        closeTeacherPinModal();
+        loadSubmissionsForRoom(currentRoomCode);
+        applyRoleVisibility();
+        switchTab('dashboard');
+        showToast('Teacher Review unlocked!');
+      } else {
+        if (err) err.classList.remove('hidden');
+      }
+    }
+
     function switchTab(tabName) {
+      if (tabName === 'dashboard' && !isTeacherUnlocked) {
+        requestTeacherAccess();
+        return;
+      }
+
       const submitView = document.getElementById('submitView');
       const dashboardView = document.getElementById('dashboardView');
       const tabSubmitBtn = document.getElementById('tabSubmitBtn');
@@ -1047,61 +1231,17 @@
       }
     }
 
-    function updateRoomUI() {
-      const activeRoomBadge = document.getElementById('activeRoomBadge');
-      const bannerRoomCode = document.getElementById('bannerRoomCode');
-      const roomCodeInput = document.getElementById('roomCodeInput');
-      if (activeRoomBadge) activeRoomBadge.textContent = currentRoomCode;
-      if (bannerRoomCode) bannerRoomCode.textContent = currentRoomCode;
-      if (roomCodeInput) roomCodeInput.value = currentRoomCode;
-
-      const baseUrl = window.location.href.split('?')[0];
-      const studentInput = document.getElementById('shareStudentUrlInput');
-      const teacherInput = document.getElementById('shareTeacherUrlInput');
-      if (studentInput) studentInput.value = `${baseUrl}?room=${encodeURIComponent(currentRoomCode)}&view=student`;
-      if (teacherInput) teacherInput.value = `${baseUrl}?room=${encodeURIComponent(currentRoomCode)}&view=teacher`;
-    }
-
-    function applyRoomCodeFromInput() {
-      const input = document.getElementById('roomCodeInput');
-      if (!input) return;
-      const cleaned = input.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
-      if (!cleaned) {
-        showToast('Please enter a valid class code (letters/numbers).');
-        return;
-      }
-      currentRoomCode = cleaned;
-      loadSubmissionsForRoom(currentRoomCode);
-      updateRoomUI();
-      updateBadgesAndStats();
-      renderDashboard();
-      showToast(`Switched to Class: ${currentRoomCode}`);
-    }
-
-    function toggleShareModal(show) {
-      const modal = document.getElementById('shareModal');
-      if (!modal) return;
-      if (show) {
-        updateRoomUI();
-        modal.classList.remove('hidden');
-      } else {
-        modal.classList.add('hidden');
-      }
-    }
-
     function toggleGuidelinesModal(show) {
       const modal = document.getElementById('guidelinesModal');
       if (!modal) return;
-      if (show) {
-        modal.classList.remove('hidden');
-      } else {
-        modal.classList.add('hidden');
-      }
+      modal.classList.toggle('hidden', !show);
+      if (show && window.lucide) lucide.createIcons();
     }
 
     function openHandbookModal() {
       const modal = document.getElementById('handbookModal');
-      if (modal) modal.classList.remove('hidden');
+      if (!modal) return;
+      modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1111,407 +1251,341 @@
     }
 
     function printHandbookPDF() {
-      const handbookBody = document.getElementById('handbookPrintBody');
       const printArea = document.getElementById('printArea');
-      if (handbookBody && printArea) {
+      const handbookBody = document.getElementById('handbookPrintBody');
+      if (printArea && handbookBody) {
         printArea.innerHTML = handbookBody.innerHTML;
       }
       window.print();
     }
 
+    function toggleShareModal(show) {
+      const modal = document.getElementById('shareModal');
+      if (!modal) return;
+      if (show) {
+        applyRoleVisibility();
+        updateRoomUI();
+      }
+      modal.classList.toggle('hidden', !show);
+      if (show && window.lucide) lucide.createIcons();
+    }
+
+    function updateRoomUI() {
+      const badge = document.getElementById('activeRoomBadge');
+      const bannerCode = document.getElementById('bannerRoomCode');
+      const roomInput = document.getElementById('roomCodeInput');
+      const studentUrlInput = document.getElementById('shareStudentUrlInput');
+      const teacherUrlInput = document.getElementById('shareTeacherUrlInput');
+
+      if (badge) badge.textContent = currentRoomCode;
+      if (bannerCode) bannerCode.textContent = currentRoomCode;
+      if (roomInput) roomInput.value = currentRoomCode;
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const encodedRoom = encodeURIComponent(currentRoomCode);
+      if (studentUrlInput) studentUrlInput.value = `${baseUrl}?room=${encodedRoom}&view=student`;
+      if (teacherUrlInput) teacherUrlInput.value = `${baseUrl}?room=${encodedRoom}&view=teacher`;
+    }
+
+    function applyRoomCodeFromInput() {
+      const input = document.getElementById('roomCodeInput');
+      if (!input) return;
+      const cleaned = input.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+      if (!cleaned) {
+        showToast('Please enter a valid class code (letters, numbers, hyphens).');
+        return;
+      }
+      currentRoomCode = cleaned;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', currentRoomCode);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+
+      loadSubmissionsForRoom(currentRoomCode);
+      updateRoomUI();
+      updateBadgesAndStats();
+      if (!document.getElementById('dashboardView').classList.contains('hidden')) {
+        renderDashboard();
+      }
+      showToast(`Switched to class "${currentRoomCode}"!`);
+    }
+
     function copyShareUrl(inputId, successMsg) {
-      const el = document.getElementById(inputId);
-      if (!el) return;
-      el.select();
-      el.setSelectionRange(0, 99999);
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
         showToast(successMsg);
-      } catch (e) {
-        showToast('Press Ctrl+C / Cmd+C to copy the highlighted link.');
+      } catch (err) {
+        showToast('Highlight and press Ctrl+C / Cmd+C to copy.');
       }
     }
 
-    function openConfirmModal(title, body, onAccept) {
-      document.getElementById('confirmModalTitle').textContent = title;
-      document.getElementById('confirmModalBody').textContent = body;
-      pendingConfirmCallback = onAccept;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      pendingConfirmCallback = null;
-      document.getElementById('confirmModal').classList.add('hidden');
-    }
-
     // -------------------------------------------------------------------------
-    // 5. STUDENT FORM INTERACTIVITY (SOLO/PAIR, 1–2 IDEAS, 4 SUCCESS CRITERIA)
+    // 5. STUDENT FORM INTERACTIVITY (SOLO/PAIR & 1–2 IDEAS)
     // -------------------------------------------------------------------------
     function setWorkMode(mode) {
-      const input = document.getElementById('workModeInput');
+      const workModeInput = document.getElementById('workModeInput');
       const soloBtn = document.getElementById('modeSoloBtn');
       const pairBtn = document.getElementById('modePairBtn');
       const partnerContainer = document.getElementById('partnerContainer');
-      const groupCapBadge = document.getElementById('groupCapBadge');
       const student2Name = document.getElementById('student2Name');
+      const badge = document.getElementById('groupCapBadge');
 
-      input.value = mode;
+      workModeInput.value = mode;
+
       if (mode === 'Pair') {
         pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
         soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
         partnerContainer.classList.remove('hidden');
         student2Name.required = true;
-        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
-        groupCapBadge.innerHTML = '<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)';
+        badge.innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)`;
       } else {
         soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
         pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
         partnerContainer.classList.add('hidden');
         student2Name.required = false;
-        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        groupCapBadge.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)';
+        student2Name.value = '';
+        badge.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)`;
       }
       if (window.lucide) lucide.createIcons();
     }
 
-    function captureCurrentIdeaDraft(slot) {
-      const titleEl = document.getElementById(`idea${slot}_title`);
-      if (!titleEl) return null;
-      const checked = TECHNICAL_CRITERIA
-        .filter(c => document.getElementById(`idea${slot}_${c.id}`)?.checked)
-        .map(c => c.id);
-
-      return {
-        title: titleEl.value || '',
-        language: document.getElementById(`idea${slot}_language`)?.value || '',
-        problem: document.getElementById(`idea${slot}_problem`)?.value || '',
-        sc1: document.getElementById(`idea${slot}_sc1`)?.value || '',
-        sc2: document.getElementById(`idea${slot}_sc2`)?.value || '',
-        sc3: document.getElementById(`idea${slot}_sc3`)?.value || '',
-        sc4: document.getElementById(`idea${slot}_sc4`)?.value || '',
-        sc5: document.getElementById(`idea${slot}_sc5`)?.value || '',
-        sc6: document.getElementById(`idea${slot}_sc6`)?.value || '',
-        criteria: checked
-      };
+    function toggleSecondIdea(enable) {
+      hasSecondIdea = enable;
+      renderIdeaFormCards();
+      if (enable) {
+        setTimeout(() => {
+          const title2 = document.getElementById('idea2_title');
+          if (title2) title2.focus();
+        }, 60);
+      }
     }
 
-    function buildIdeaCardHTML(slot, draft = null) {
-      const isSecond = slot === 2;
-      const badgeColor = isSecond
-        ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
-      const checkedSet = new Set(draft?.criteria || ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output']);
+    function renderIdeaFormCards() {
+      const container = document.getElementById('ideasFormGrid');
+      const submitBtnText = document.getElementById('submitBtnText');
+      if (!container) return;
 
-      const criteriaHTML = TECHNICAL_CRITERIA.map(c => `
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-cyan-500/40 transition cursor-pointer select-none">
-          <input
-            type="checkbox"
-            id="idea${slot}_${c.id}"
-            value="${c.id}"
-            ${checkedSet.has(c.id) ? 'checked' : ''}
-            class="mt-0.5 w-4 h-4 accent-cyan-400 rounded cursor-pointer"
-          />
-          <div class="text-xs leading-snug">
-            <span class="font-bold text-slate-200 block">${escapeHTML(c.label)}</span>
-            <span class="text-slate-400 text-[11px]">${escapeHTML(c.desc)}</span>
+      submitBtnText.textContent = hasSecondIdea
+        ? 'Submit Both Proposals (Idea #1 & Idea #2)'
+        : 'Submit 1 Proposal for Review';
+
+      let html = buildIdeaCardHTML(1, true);
+      if (hasSecondIdea) {
+        html += buildIdeaCardHTML(2, false);
+      }
+      container.innerHTML = html;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function buildIdeaCardHTML(slotNum, isPrimary) {
+      const accentBadge = isPrimary
+        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+
+      const criteriaCheckboxesHTML = TECHNICAL_CRITERIA.map(c => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-cyan-500/40 cursor-pointer transition">
+          <input type="checkbox" name="idea${slotNum}_criteria" value="${c.id}" checked class="mt-0.5 w-4 h-4 accent-cyan-400 rounded shrink-0 cursor-pointer" />
+          <div>
+            <p class="text-xs font-bold text-slate-200 leading-tight">${escapeHTML(c.label)}</p>
+            <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHTML(c.desc)}</p>
           </div>
         </label>
       `).join('');
 
-      return `
-        <div class="bg-slate-900 rounded-2xl border ${isSecond ? 'border-purple-500/40' : 'border-slate-800'} overflow-hidden shadow-xl shadow-black/20">
-          <!-- Card Header -->
-          <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider border ${badgeColor}">
-                ${isSecond ? 'IDEA 2 (OPTIONAL)' : 'IDEA 1 (REQUIRED)'}
-              </span>
-              <h3 class="text-base font-extrabold text-white">
-                ${isSecond ? 'Idea 2 (Optional) — Same Structure as Idea 1' : 'Project Concept'}
-              </h3>
+      const successCriteriaInputsHTML = [1, 2, 3, 4, 5, 6].map(num => {
+        const isRequired = num <= 4;
+        const placeholders = [
+          'e.g., User enters valid input and handles empty/invalid entries without crashing.',
+          'e.g., Program stores items in a list and dynamically updates or filters them.',
+          'e.g., Custom procedure with parameters executes sequencing, selection, and iteration accurately.',
+          'e.g., Output clearly displays calculated results or visual feedback based on user input.',
+          'e.g., (Optional) Program saves or displays summary statistics across multiple rounds.',
+          'e.g., (Optional) Edge cases like duplicate items or boundary values are handled cleanly.'
+        ];
+        return `
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 mt-2 rounded-lg ${isRequired ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'} font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              ${num}
+            </span>
+            <input
+              type="text"
+              id="idea${slotNum}_sc_${num}"
+              ${isRequired ? 'required' : ''}
+              placeholder="Criterion #${num}${isRequired ? ' (Required)' : ' (Optional)'}: ${placeholders[num - 1]}"
+              class="flex-1 px-3.5 py-2 bg-slate-950 border ${isRequired ? 'border-slate-700' : 'border-slate-800'} rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+        `;
+      }).join('');
+
+      const backupIdeaSectionHTML = isPrimary ? `
+        <!-- 3. Backup Project Idea (Optional) -->
+        <div class="pt-3 border-t border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-indigo-300">
+                3. Backup Project Idea <span class="text-slate-400 font-semibold">(Optional)</span>
+              </label>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                Want a fallback option? Add <strong class="text-slate-200">Idea 2 (Optional)</strong> with the same structure below so your teacher can pick the best fit.
+              </p>
             </div>
-            ${isSecond ? `
-              <button type="button" onclick="toggleSecondIdea(false)" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Idea 2
-              </button>
-            ` : `
-              <span class="text-xs font-mono text-slate-400">Min 4 Success Criteria</span>
-            `}
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400">Active Ideas: <strong class="text-white">${hasSecondIdea ? '2 of 2' : '1 of 2'}</strong></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">READY</span>
+            </div>
           </div>
 
-          <div class="p-6 space-y-5">
-            <!-- Title & Language -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-              <div class="md:col-span-7">
-                <label for="idea${slot}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Project Title *
-                </label>
-                <input
-                  type="text"
-                  id="idea${slot}_title"
-                  required
-                  value="${escapeHTML(draft?.title || '')}"
-                  placeholder="${isSecond ? 'e.g., Backup Idea 2 Project Title' : 'e.g., Campus Energy & Transit Tracker'}"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                />
-              </div>
-              <div class="md:col-span-5">
-                <label for="idea${slot}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Programming Language *
-                </label>
-                <input
-                  type="text"
-                  id="idea${slot}_language"
-                  required
-                  value="${escapeHTML(draft?.language || '')}"
-                  placeholder="e.g., Python, JavaScript, Snap!"
-                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                />
-              </div>
+          ${!hasSecondIdea ? `
+            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-4 rounded-xl border border-dashed border-indigo-400/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> + Add Optional 2nd Idea (Max 2)
+            </button>
+          ` : `
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
+              <span class="font-semibold flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i> Idea 2 (Optional) card is open below.
+              </span>
+              <button type="button" onclick="toggleSecondIdea(false)" class="text-rose-300 hover:text-rose-200 font-bold text-xs cursor-pointer">
+                Remove Idea 2
+              </button>
             </div>
+          `}
+        </div>
+      ` : '';
 
-            <!-- 1. Problem or Purpose -->
-            <div>
-              <label for="idea${slot}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                1. Problem or Purpose *
-              </label>
-              <textarea
-                id="idea${slot}_problem"
-                rows="2"
-                required
-                placeholder="What problem does your program solve or what interest does it explore?"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-              >${escapeHTML(draft?.problem || '')}</textarea>
+      return `
+        <div id="ideaCardContainer_${slotNum}" class="bg-slate-900 rounded-2xl border ${isPrimary ? 'border-slate-800' : 'border-indigo-500/40'} p-6 space-y-5 shadow-xl shadow-black/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg ${accentBadge} border font-mono font-bold text-xs">
+                ${isPrimary ? 'STEP 02 &bull; IDEA #1' : 'IDEA 2 (OPTIONAL)'}
+              </span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">
+                ${isPrimary ? 'Primary Project Concept' : 'Idea 2 (Optional) — Backup Concept'}
+              </h3>
             </div>
-
-            <!-- 2. 6 Student Success Criteria (At Least 4 Required) -->
-            <div class="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-                  <i data-lucide="target" class="w-4 h-4"></i>
-                  2. Success Criteria (6 Slots &bull; At Least 4 Required) *
-                </label>
-                <span class="text-[11px] font-mono font-bold text-slate-400 bg-slate-900 px-2.5 py-0.5 rounded-full border border-slate-800">
-                  Min 4 &bull; Max 6 Goals
-                </span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label for="idea${slot}_sc1" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #1 (Required) *</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc1"
-                    required
-                    value="${escapeHTML(draft?.sc1 || '')}"
-                    placeholder="e.g., User can enter items and see immediate updates..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label for="idea${slot}_sc2" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #2 (Required) *</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc2"
-                    required
-                    value="${escapeHTML(draft?.sc2 || '')}"
-                    placeholder="e.g., A list stores at least 10 items dynamically..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label for="idea${slot}_sc3" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #3 (Required) *</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc3"
-                    required
-                    value="${escapeHTML(draft?.sc3 || '')}"
-                    placeholder="e.g., Custom procedure filters/calculates results..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label for="idea${slot}_sc4" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #4 (Required) *</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc4"
-                    required
-                    value="${escapeHTML(draft?.sc4 || '')}"
-                    placeholder="e.g., Handles empty/invalid inputs cleanly..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label for="idea${slot}_sc5" class="block text-[11px] font-bold text-slate-400 mb-1">Criterion #5 (Optional)</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc5"
-                    value="${escapeHTML(draft?.sc5 || '')}"
-                    placeholder="Optional 5th measurable criterion..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label for="idea${slot}_sc6" class="block text-[11px] font-bold text-slate-400 mb-1">Criterion #6 (Optional)</label>
-                  <input
-                    type="text"
-                    id="idea${slot}_sc6"
-                    value="${escapeHTML(draft?.sc6 || '')}"
-                    placeholder="Optional 6th measurable criterion..."
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-            </div>
-
-            ${!isSecond ? `
-            <!-- 3. Backup Project Idea — Idea 2 (Optional) -->
-            <div class="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                  <i data-lucide="layers" class="w-4 h-4"></i>
-                  3. Backup Project Idea &mdash; Idea 2 (Optional)
-                </label>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                  Optional &bull; Same Fields as Idea 1
-                </span>
-              </div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Add <strong class="text-slate-200">Idea 2 (Optional)</strong> with the same Project Title, Language, Problem/Purpose, and 4–6 Success Criteria so your teacher can pick the best fit.
-              </p>
-              <div id="ideaCountControlBox" class="space-y-2.5">
-                <!-- Populated by renderIdeaFormCards() -->
-              </div>
-              <div id="secondIdeaEmbeddedSlot">
-                <!-- Populated with Idea 2 (Optional) card when enabled -->
-              </div>
-            </div>
+            ${!isPrimary ? `
+              <button type="button" onclick="toggleSecondIdea(false)" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Idea 2
+              </button>
             ` : ''}
+          </div>
 
-            <!-- 4. College Board Technical Checkpoints -->
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i>
-                  ${isSecond ? '3.' : '4.'} AP CSP Technical Checkpoints
-                </label>
-                <span class="text-[11px] text-slate-400">Check planned requirements</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                ${criteriaHTML}
-              </div>
+          <!-- Title & Language -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="idea${slotNum}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                ${isPrimary ? 'Project Title *' : 'Idea 2 (Optional) Project Title *'}
+              </label>
+              <input type="text" id="idea${slotNum}_title" required placeholder="e.g., Smart Pantry Recipe Tracker" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label for="idea${slotNum}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Programming Language *</label>
+              <input type="text" id="idea${slotNum}_language" required placeholder="e.g., Python, JavaScript, Snap!, App Inventor" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <!-- 1. Problem or Purpose -->
+          <div>
+            <label for="idea${slotNum}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              1. Problem or Purpose * <span class="text-slate-400 font-normal normal-case">(What problem does it solve or interest does it explore?)</span>
+            </label>
+            <textarea id="idea${slotNum}_problem" rows="2" required placeholder="Describe the real-world problem, innovation, or personal interest your program addresses..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+          </div>
+
+          <!-- 2. Six Success Criteria (At Least 4 Required) -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                2. Success Criteria * <span class="text-slate-400 font-normal normal-case">(6 slots available &bull; fill in at least 4 testable outcomes)</span>
+              </label>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                4 Required &bull; 6 Max
+              </span>
+            </div>
+            <div class="space-y-2">
+              ${successCriteriaInputsHTML}
+            </div>
+          </div>
+
+          ${backupIdeaSectionHTML}
+
+          <!-- AP CSP Technical Checkpoints -->
+          <div class="pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                ${isPrimary ? '4. AP CSP Technical Checkpoints' : '3. AP CSP Technical Checkpoints'}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400">Check planned requirements</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${criteriaCheckboxesHTML}
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderIdeaFormCards() {
-      const draft1 = captureCurrentIdeaDraft(1);
-      const draft2 = hasSecondIdea ? captureCurrentIdeaDraft(2) : null;
+    function collectIdeaFromSlot(slotNum) {
+      const title = document.getElementById(`idea${slotNum}_title`).value.trim();
+      const language = document.getElementById(`idea${slotNum}_language`).value.trim();
+      const problem = document.getElementById(`idea${slotNum}_problem`).value.trim();
 
-      const grid = document.getElementById('ideasFormGrid');
-      if (grid) {
-        grid.innerHTML = buildIdeaCardHTML(1, draft1);
+      const successCriteriaList = [];
+      for (let i = 1; i <= 6; i++) {
+        const val = (document.getElementById(`idea${slotNum}_sc_${i}`)?.value || '').trim();
+        if (val) successCriteriaList.push(val);
       }
 
-      const controlBox = document.getElementById('ideaCountControlBox');
-      const embeddedSlot = document.getElementById('secondIdeaEmbeddedSlot');
-      const submitBtnText = document.getElementById('submitBtnText');
+      const checkedBoxes = document.querySelectorAll(`input[name="idea${slotNum}_criteria"]:checked`);
+      const criteria = Array.from(checkedBoxes).map(cb => cb.value);
 
-      if (controlBox) {
-        if (hasSecondIdea) {
-          controlBox.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-300">Active Ideas: <span class="text-purple-300">2 of 2 (Idea 1 + Idea 2 Optional)</span></span>
-              <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono font-bold text-[11px]">IDEA 2 OPEN</span>
-            </div>
-          `;
-        } else {
-          controlBox.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-300">Active Ideas: <span class="text-cyan-400">1 of 2</span></span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[11px]">READY</span>
-            </div>
-            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>+ Open Idea 2 (Optional) Form</span>
-            </button>
-          `;
-        }
-      }
-
-      if (embeddedSlot) {
-        embeddedSlot.innerHTML = hasSecondIdea ? buildIdeaCardHTML(2, draft2) : '';
-      }
-
-      if (submitBtnText) {
-        submitBtnText.textContent = hasSecondIdea
-          ? 'Submit 2 Proposals (Idea 1 + Idea 2) for Review'
-          : 'Submit 1 Proposal for Review';
-      }
-
-      if (window.lucide) lucide.createIcons();
+      return {
+        slot: slotNum,
+        title,
+        language,
+        problem,
+        successCriteriaList,
+        criteria,
+        status: 'PENDING'
+      };
     }
 
-    function toggleSecondIdea(enable) {
-      hasSecondIdea = Boolean(enable);
-      renderIdeaFormCards();
-      if (hasSecondIdea) {
-        setTimeout(() => {
-          const title2 = document.getElementById('idea2_title');
-          if (title2) title2.focus();
-        }, 50);
-      }
-    }
-
+    // -------------------------------------------------------------------------
+    // 6. FORM SUBMISSION & TEACHER REVIEW DASHBOARD ACTIONS
+    // -------------------------------------------------------------------------
     function handleFormSubmit(event) {
       event.preventDefault();
 
-      const workMode = document.getElementById('workModeInput')?.value || 'Solo';
-      const student1Name = (document.getElementById('student1Name')?.value || '').trim();
-      const student2Name = workMode === 'Pair'
-        ? (document.getElementById('student2Name')?.value || '').trim()
-        : '';
+      const workMode = document.getElementById('workModeInput').value;
+      const student1Name = document.getElementById('student1Name').value.trim();
+      const student2Name = workMode === 'Pair' ? document.getElementById('student2Name').value.trim() : '';
 
       if (!student1Name) {
-        showToast('Please enter Student 1 Full Name.');
+        showToast('Please enter Student 1 full name.');
         return;
       }
       if (workMode === 'Pair' && !student2Name) {
-        showToast('Please enter Partner Full Name (Student 2).');
+        showToast('Please enter Partner (Student 2) full name.');
         return;
       }
 
-      const collectIdea = (slot) => {
-        const draft = captureCurrentIdeaDraft(slot);
-        if (!draft) return null;
-        const successCriteriaList = [draft.sc1, draft.sc2, draft.sc3, draft.sc4, draft.sc5, draft.sc6]
-          .map(s => (s || '').trim())
-          .filter(Boolean);
-
-        return {
-          slot,
-          title: draft.title.trim(),
-          language: draft.language.trim(),
-          problem: draft.problem.trim(),
-          successCriteriaList,
-          criteria: draft.criteria || [],
-          status: 'PENDING'
-        };
-      };
-
-      const idea1 = collectIdea(1);
-      if (!idea1 || !idea1.title || !idea1.language || !idea1.problem || idea1.successCriteriaList.length < 4) {
-        showToast('Please complete Idea 1 and at least 4 Success Criteria.');
+      const ideas = [collectIdeaFromSlot(1)];
+      if (ideas[0].successCriteriaList.length < 4) {
+        showToast('Please enter at least 4 Success Criteria for Idea #1.');
         return;
       }
 
-      const ideas = [idea1];
       if (hasSecondIdea) {
-        const idea2 = collectIdea(2);
-        if (!idea2 || !idea2.title || !idea2.language || !idea2.problem || idea2.successCriteriaList.length < 4) {
-          showToast('Please complete Idea 2 (Optional) and at least 4 Success Criteria, or remove Idea 2.');
+        const idea2 = collectIdeaFromSlot(2);
+        if (idea2.successCriteriaList.length < 4) {
+          showToast('Please enter at least 4 Success Criteria for Idea 2 (Optional).');
           return;
         }
         ideas.push(idea2);
@@ -1522,7 +1596,7 @@
         ', ' + now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
       const newSubmission = {
-        id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: 'sub-' + Date.now(),
         createdAtMs: Date.now(),
         submittedAt: formattedTime,
         workMode,
@@ -1533,6 +1607,7 @@
       };
 
       submissions.unshift(newSubmission);
+      lastStudentSubmission = newSubmission;
       saveSubmissions();
 
       // Reset form cleanly
@@ -1541,18 +1616,23 @@
       setWorkMode('Solo');
       renderIdeaFormCards();
 
-      showToast(`Submitted ${ideas.length} idea(s) for ${student1Name}!`);
-      switchTab('dashboard');
-    }
-
-    // -------------------------------------------------------------------------
-    // 6. TEACHER DASHBOARD & APPROVAL WORKFLOW
-    // -------------------------------------------------------------------------
-    function getTeamOverallStatus(sub) {
-      const statuses = (sub.ideas || []).map(i => i.status);
-      if (statuses.includes('APPROVED')) return 'APPROVED';
-      if (statuses.length > 0 && statuses.every(s => s === 'REJECTED')) return 'REJECTED';
-      return 'PENDING';
+      if (isTeacherUnlocked) {
+        showToast(`Added ${ideas.length} idea(s) for ${student1Name}!`);
+        switchTab('dashboard');
+      } else {
+        const receiptCard = document.getElementById('studentReceiptCard');
+        const receiptSummary = document.getElementById('studentReceiptSummary');
+        const teamLabel = workMode === 'Pair' ? `${student1Name} & ${student2Name}` : student1Name;
+        if (receiptSummary) {
+          receiptSummary.textContent = `${teamLabel} • ${ideas.map(i => `"${i.title}"`).join(' & ')}`;
+        }
+        if (receiptCard) {
+          receiptCard.classList.remove('hidden');
+          receiptCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast('Proposal submitted! Download your .JSON file to turn in.');
+        if (window.lucide) lucide.createIcons();
+      }
     }
 
     function updateBadgesAndStats() {
@@ -1562,82 +1642,98 @@
       let rejected = 0;
 
       submissions.forEach(sub => {
-        const st = getTeamOverallStatus(sub);
-        if (st === 'APPROVED') approved++;
-        else if (st === 'REJECTED') rejected++;
+        const overall = getTeamOverallStatus(sub);
+        if (overall === 'APPROVED') approved++;
+        else if (overall === 'REJECTED') rejected++;
         else pending++;
       });
 
-      const navBadge = document.getElementById('navSubmissionCount');
+      const navCount = document.getElementById('navSubmissionCount');
+      if (navCount) navCount.textContent = total;
       const statTotal = document.getElementById('statTotalTeams');
-      const statPending = document.getElementById('statPendingCount');
-      const statApproved = document.getElementById('statApprovedCount');
-      const statRejected = document.getElementById('statRejectedCount');
-
-      if (navBadge) navBadge.textContent = total;
       if (statTotal) statTotal.textContent = total;
+      const statPending = document.getElementById('statPendingCount');
       if (statPending) statPending.textContent = pending;
+      const statApproved = document.getElementById('statApprovedCount');
       if (statApproved) statApproved.textContent = approved;
+      const statRejected = document.getElementById('statRejectedCount');
       if (statRejected) statRejected.textContent = rejected;
     }
 
-    function setStatusFilter(filter) {
-      activeStatusFilter = filter;
-      ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].forEach(key => {
-        const btn = document.getElementById(`filter_${key}`);
+    function getTeamOverallStatus(sub) {
+      if (!sub || !Array.isArray(sub.ideas)) return 'PENDING';
+      if (sub.ideas.some(i => i.status === 'APPROVED')) return 'APPROVED';
+      if (sub.ideas.length > 0 && sub.ideas.every(i => i.status === 'REJECTED')) return 'REJECTED';
+      return 'PENDING';
+    }
+
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+      ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].forEach(st => {
+        const btn = document.getElementById(`filter_${st}`);
         if (!btn) return;
-        if (key === filter) {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
-        }
+        btn.className = st === status
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
       });
       renderDashboard();
     }
 
     function renderIdeaStatusBadge(status) {
       if (status === 'APPROVED') {
-        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">FINALIZED &amp; APPROVED</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> FINALIZED &amp; APPROVED</span>`;
       }
       if (status === 'REJECTED') {
-        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">REJECTED / NOT SELECTED</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> REJECTED / NOT SELECTED</span>`;
       }
-      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">PENDING REVIEW</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40"><i data-lucide="clock" class="w-3.5 h-3.5"></i> PENDING REVIEW</span>`;
     }
 
-    function decideIdea(subId, slot, decision) {
+    function decideIdea(subId, slotNum, decision) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
 
-      if (decision === 'APPROVED') {
-        // Finalize this idea and mark any other idea on the team as REJECTED (not selected)
-        sub.ideas.forEach(idea => {
-          idea.status = (idea.slot === slot) ? 'APPROVED' : 'REJECTED';
-        });
-        showToast(`Finalized Idea #${slot} for ${sub.student1Name}!`);
-      } else {
-        const target = sub.ideas.find(i => i.slot === slot);
-        if (target) target.status = decision;
-        showToast(decision === 'REJECTED' ? `Marked Idea #${slot} as Rejected.` : `Reset Idea #${slot} to Pending.`);
-      }
+      sub.ideas.forEach(idea => {
+        if (decision === 'APPROVED') {
+          if (idea.slot === slotNum) {
+            idea.status = 'APPROVED';
+          } else if (idea.status !== 'REJECTED') {
+            idea.status = 'REJECTED';
+          }
+        } else if (decision === 'REJECTED') {
+          if (idea.slot === slotNum) {
+            idea.status = 'REJECTED';
+          }
+        } else {
+          if (idea.slot === slotNum) {
+            idea.status = 'PENDING';
+          }
+        }
+      });
 
       saveSubmissions();
       renderDashboard();
+      if (decision === 'APPROVED') {
+        showToast(`Finalized Idea #${slotNum} for ${sub.student1Name}!`);
+      } else if (decision === 'REJECTED') {
+        showToast(`Marked Idea #${slotNum} as Rejected for ${sub.student1Name}.`);
+      } else {
+        showToast(`Reset Idea #${slotNum} to Pending Review.`);
+      }
     }
 
-    function updateTeacherFeedback(subId, text) {
+    function updateTeacherFeedback(subId, value) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
-      sub.teacherFeedback = text;
+      sub.teacherFeedback = value;
       saveSubmissions();
     }
 
     function saveTeacherFeedbackWithToast(subId) {
-      const box = document.getElementById(`feedbackBox_${subId}`);
-      if (box) {
-        updateTeacherFeedback(subId, box.value);
-        showToast('Teacher feedback saved!');
-      }
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      saveSubmissions();
+      showToast(`Saved teacher note for ${sub.student1Name}!`);
     }
 
     function deleteSubmission(subId) {
@@ -1645,13 +1741,13 @@
       if (!sub) return;
       openConfirmModal(
         'Delete Student Proposal?',
-        `Are you sure you want to permanently delete the proposal submitted by ${sub.student1Name}?`,
+        `Are you sure you want to permanently remove "${sub.student1Name}" from class ${currentRoomCode}?`,
         () => {
           submissions = submissions.filter(s => s.id !== subId);
           saveSubmissions();
-          renderDashboard();
           closeConfirmModal();
-          showToast('Proposal deleted.');
+          renderDashboard();
+          showToast('Proposal removed.');
         }
       );
     }
@@ -1666,17 +1762,19 @@
         }
       });
       if (added === 0) {
-        submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
+        showToast('Sample teams are already loaded.');
+        return;
       }
       saveSubmissions();
       renderDashboard();
-      showToast(`Loaded sample teams into ${currentRoomCode}!`);
+      showToast(`Loaded ${added} sample team(s) for review!`);
     }
 
     function renderDashboard() {
-      updateBadgesAndStats();
       const container = document.getElementById('reviewCardsContainer');
       if (!container) return;
+
+      updateBadgesAndStats();
 
       const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
@@ -1689,8 +1787,7 @@
           sub.student1Name,
           sub.student2Name,
           sub.workMode,
-          sub.teacherFeedback,
-          ...sub.ideas.flatMap(i => [i.title, i.language, i.problem, ...(i.successCriteriaList || [])])
+          ...(sub.ideas || []).flatMap(i => [i.title, i.language, i.problem, ...getIdeaSuccessCriteria(i)])
         ].join(' ').toLowerCase();
 
         return haystack.includes(query);
@@ -1698,20 +1795,20 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-800 text-cyan-400 flex items-center justify-center mx-auto">
               <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-white">No Matching Student Proposals</h3>
+            <h3 class="text-base font-extrabold text-white">No matching student proposals</h3>
             <p class="text-xs text-slate-400 max-w-md mx-auto">
-              No submissions match your active filter in Class <strong class="text-cyan-400">${escapeHTML(currentRoomCode)}</strong>.
+              Switch your filter above, import student <code class="font-mono text-cyan-300">.json</code> files, or load sample teams to test the approval workflow.
             </p>
-            <div class="pt-1 flex justify-center gap-2">
-              <button type="button" onclick="setStatusFilter('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">
-                Show All
-              </button>
-              <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+            <div class="pt-2 flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer">
                 Load Sample Teams
+              </button>
+              <button type="button" onclick="toggleShareModal(true)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer">
+                Import Student JSON
               </button>
             </div>
           </div>
@@ -1721,65 +1818,77 @@
       }
 
       container.innerHTML = filtered.map(sub => {
-        const teamTitle = sub.workMode === 'Pair' && sub.student2Name
-          ? `${escapeHTML(sub.student1Name)} & ${escapeHTML(sub.student2Name)}`
+        const teamNames = sub.workMode === 'Pair' && sub.student2Name
+          ? `${escapeHTML(sub.student1Name)} &amp; ${escapeHTML(sub.student2Name)}`
           : escapeHTML(sub.student1Name);
 
-        const ideasGridCols = sub.ideas.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1';
+        const finalizedIdea = (sub.ideas || []).find(i => i.status === 'APPROVED');
 
-        const ideasHTML = sub.ideas.map(idea => {
-          const borderStyle = idea.status === 'APPROVED'
-            ? 'border-emerald-500/50 bg-emerald-500/5'
-            : idea.status === 'REJECTED'
-              ? 'border-rose-500/30 bg-rose-500/5 opacity-80'
+        const ideasHTML = (sub.ideas || []).map(idea => {
+          const isApproved = idea.status === 'APPROVED';
+          const isRejected = idea.status === 'REJECTED';
+          const cardBorder = isApproved
+            ? 'border-emerald-500/60 bg-emerald-950/20'
+            : isRejected
+              ? 'border-rose-500/30 bg-slate-950/60 opacity-85'
               : 'border-slate-800 bg-slate-950';
 
-          const scItems = (idea.successCriteriaList || []).map((sc, idx) => `
-            <li class="flex items-start gap-2 text-xs text-slate-300">
-              <span class="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-300 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-              <span>${escapeHTML(sc)}</span>
-            </li>
-          `).join('');
+          const scList = getIdeaSuccessCriteria(idea);
+          const criteriaLabels = (idea.criteria || []).map(cid => {
+            const found = TECHNICAL_CRITERIA.find(c => c.id === cid);
+            return found ? found.label : cid;
+          });
 
           return `
-            <div class="rounded-xl border ${borderStyle} p-4 flex flex-col justify-between space-y-4">
+            <div class="p-4 sm:p-5 rounded-xl border ${cardBorder} space-y-3.5 flex flex-col justify-between">
               <div class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-cyan-300 border border-slate-700">
-                    Idea #${idea.slot} &bull; ${escapeHTML(idea.language)}
-                  </span>
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400">
+                      Idea #${idea.slot} &bull; ${escapeHTML(idea.language)}
+                    </span>
+                    <h4 class="text-base font-extrabold text-white mt-0.5">${escapeHTML(idea.title)}</h4>
+                  </div>
                   ${renderIdeaStatusBadge(idea.status)}
                 </div>
 
-                <div>
-                  <h4 class="text-base font-extrabold text-white">${escapeHTML(idea.title)}</h4>
-                  <p class="text-xs text-slate-400 mt-1"><strong class="text-slate-200">Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
-                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  <strong class="text-slate-200">Problem / Purpose:</strong> ${escapeHTML(idea.problem)}
+                </p>
 
-                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1.5">
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
-                    Student Success Criteria (${(idea.successCriteriaList || []).length})
+                <div class="space-y-1.5">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Student Success Criteria (${scList.length} Defined)
                   </p>
-                  <ul class="space-y-1.5">
-                    ${scItems}
-                  </ul>
+                  <ol class="list-decimal pl-4 space-y-1 text-xs text-slate-300">
+                    ${scList.map(sc => `<li>${escapeHTML(sc)}</li>`).join('')}
+                  </ol>
                 </div>
 
-                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                  <span>AP Technical Checkpoints: <strong class="text-slate-200">${(idea.criteria || []).length} / 6 Checked</strong></span>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${criteriaLabels.map(lbl => `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                      ${escapeHTML(lbl)}
+                    </span>
+                  `).join('')}
                 </div>
               </div>
 
-              <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold ${idea.status === 'APPROVED' ? 'bg-emerald-400 text-slate-950 ring-2 ring-emerald-300' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'} inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${idea.status === 'APPROVED' ? `Finalized Idea #${idea.slot}` : `Select & Finalize Idea #${idea.slot}`}
+              <!-- Teacher Decision Controls for this Idea -->
+              <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold ${isApproved ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40'} transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>${isApproved ? `Selected & Finalized (#${idea.slot})` : `Select & Finalize Idea #${idea.slot}`}</span>
                 </button>
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold ${idea.status === 'REJECTED' ? 'bg-rose-500 text-white' : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30'} inline-flex items-center justify-center gap-1 transition cursor-pointer">
-                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Reject
+
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-extrabold ${isRejected ? 'bg-rose-500 text-slate-950' : 'bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-slate-950 border border-rose-500/40'} transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                  <span>Reject</span>
                 </button>
+
                 ${idea.status !== 'PENDING' ? `
-                  <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
-                    Reset
+                  <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                   </button>
                 ` : ''}
               </div>
@@ -1788,50 +1897,51 @@
         }).join('');
 
         return `
-          <article class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl shadow-black/20">
-            <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl shadow-black/20">
+            <!-- Card Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base sm:text-lg font-extrabold text-white">${teamTitle}</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sub.workMode === 'Pair' ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' : 'bg-slate-800 text-slate-300'}">
-                    ${escapeHTML(sub.workMode)} (${sub.workMode === 'Pair' ? '2/2' : '1/2'})
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">${teamNames}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-cyan-300 border border-slate-700">
+                    ${escapeHTML(sub.workMode)} Team
                   </span>
-                  <span class="text-xs text-slate-400">&bull; Submitted ${escapeHTML(sub.submittedAt)}</span>
+                  ${finalizedIdea ? `
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                      Finalized: Idea #${finalizedIdea.slot} (${escapeHTML(finalizedIdea.title)})
+                    </span>
+                  ` : ''}
                 </div>
+                <p class="text-xs text-slate-400">Submitted ${escapeHTML(sub.submittedAt)} &bull; ${(sub.ideas || []).length} Idea(s) Proposed</p>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Sheet
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5 text-cyan-400"></i> Print / Rubric
                 </button>
-                <button type="button" onclick="deleteSubmission('${sub.id}')" title="Delete Proposal" class="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition cursor-pointer">
+                <button type="button" onclick="deleteSubmission('${sub.id}')" title="Delete Proposal" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 cursor-pointer transition">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <div class="p-6 space-y-5">
-              <div class="grid ${ideasGridCols} gap-5">
-                ${ideasHTML}
-              </div>
+            <!-- Proposed Idea Cards Grid -->
+            <div class="grid grid-cols-1 ${(sub.ideas || []).length > 1 ? 'lg:grid-cols-2' : ''} gap-4">
+              ${ideasHTML}
+            </div>
 
-              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
-                <div class="flex items-center justify-between">
-                  <label for="feedbackBox_${sub.id}" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                    Teacher Feedback &amp; Scope Guidance
-                  </label>
-                  <button type="button" onclick="saveTeacherFeedbackWithToast('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold cursor-pointer transition">
-                    Save Note
-                  </button>
-                </div>
-                <textarea
-                  id="feedbackBox_${sub.id}"
-                  rows="2"
-                  onchange="updateTeacherFeedback('${sub.id}', this.value)"
-                  placeholder="Enter approval notes, scope adjustments, or revision feedback for ${teamTitle}..."
-                  class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-                >${escapeHTML(sub.teacherFeedback || '')}</textarea>
-              </div>
+            <!-- Teacher Feedback Note -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value="${escapeHTML(sub.teacherFeedback || '')}"
+                onchange="updateTeacherFeedback('${sub.id}', this.value)"
+                placeholder="Add teacher feedback or next steps for ${escapeHTML(sub.student1Name)}..."
+                class="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+              />
+              <button type="button" onclick="saveTeacherFeedbackWithToast('${sub.id}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Note
+              </button>
             </div>
           </article>
         `;
@@ -1843,59 +1953,47 @@
     function openDetailModal(subId) {
       const sub = submissions.find(s => s.id === subId);
       if (!sub) return;
+      const printArea = document.getElementById('printArea');
+      if (!printArea) return;
 
-      const teamTitle = sub.workMode === 'Pair' && sub.student2Name
+      const teamNames = sub.workMode === 'Pair' && sub.student2Name
         ? `${escapeHTML(sub.student1Name)} & ${escapeHTML(sub.student2Name)}`
         : escapeHTML(sub.student1Name);
 
-      const ideasDetailHTML = sub.ideas.map(idea => {
-        const checkedSet = new Set(idea.criteria || []);
-        const scList = (idea.successCriteriaList || []).map((sc, i) => `
-          <li class="text-xs text-slate-700"><strong>Criterion #${i + 1}:</strong> ${escapeHTML(sc)}</li>
-        `).join('');
-
-        const techList = TECHNICAL_CRITERIA.map(c => `
-          <li class="text-xs flex items-center gap-2 ${checkedSet.has(c.id) ? 'text-emerald-800 font-semibold' : 'text-slate-400'}">
-            <span>${checkedSet.has(c.id) ? '&#9745;' : '&#9744;'}</span>
-            <span>${escapeHTML(c.label)}</span>
-          </li>
-        `).join('');
-
-        return `
-          <div class="p-4 rounded-xl border border-slate-300 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-              <h4 class="font-bold text-base text-slate-900">Idea #${idea.slot}: ${escapeHTML(idea.title)}</h4>
-              <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300">${escapeHTML(idea.status)}</span>
+      printArea.innerHTML = `
+        <div class="space-y-5">
+          <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-end">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">AP CSP Create Performance Task &bull; Class ${escapeHTML(currentRoomCode)}</p>
+              <h2 class="text-xl font-extrabold text-slate-950">${teamNames} (${escapeHTML(sub.workMode)})</h2>
             </div>
-            <p class="text-xs"><strong>Language / Environment:</strong> ${escapeHTML(idea.language)}</p>
-            <p class="text-xs"><strong>Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
-            <div class="space-y-1">
-              <p class="text-xs font-bold uppercase text-indigo-800">Student Success Criteria (${(idea.successCriteriaList || []).length} Provided):</p>
-              <ul class="list-disc pl-5 space-y-1">${scList}</ul>
-            </div>
-            <div class="space-y-1">
-              <p class="text-xs font-bold uppercase text-slate-700">College Board Technical Checkpoints:</p>
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1">${techList}</ul>
-            </div>
+            <p class="text-xs text-slate-600">Submitted: ${escapeHTML(sub.submittedAt)}</p>
           </div>
-        `;
-      }).join('');
 
-      document.getElementById('printArea').innerHTML = `
-        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">AP CSP Create Performance Task Proposal</p>
-            <h2 class="text-xl font-extrabold text-slate-900">${teamTitle}</h2>
-            <p class="text-xs text-slate-500">Class: ${escapeHTML(currentRoomCode)} &bull; Mode: ${escapeHTML(sub.workMode)} &bull; First Draft: 29 Jan 2027 &bull; Final: 1 March 2027</p>
+          ${(sub.ideas || []).map(idea => `
+            <div class="p-4 rounded-xl border border-slate-300 space-y-2.5">
+              <div class="flex justify-between items-center">
+                <h3 class="font-extrabold text-base text-slate-900">Idea #${idea.slot}: ${escapeHTML(idea.title)} (${escapeHTML(idea.language)})</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-slate-400">${escapeHTML(idea.status)}</span>
+              </div>
+              <p class="text-xs text-slate-700"><strong>Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
+              <div>
+                <p class="text-xs font-bold text-slate-900 mb-1">Success Criteria:</p>
+                <ol class="list-decimal pl-5 text-xs text-slate-700 space-y-1">
+                  ${getIdeaSuccessCriteria(idea).map(sc => `<li>${escapeHTML(sc)}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-xs">
+            <strong>Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback || 'No comments entered yet.')}
           </div>
-        </div>
-        <div class="space-y-4">${ideasDetailHTML}</div>
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
-          <strong>Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback || 'No feedback notes recorded yet.')}
         </div>
       `;
 
       document.getElementById('detailModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeDetailModal() {
@@ -1905,7 +2003,44 @@
     // -------------------------------------------------------------------------
     // 7. JSON EXPORT / MERGE & CSV SPREADSHEET EXPORT
     // -------------------------------------------------------------------------
+    function handleSmartJsonExport() {
+      if (isTeacherUnlocked) {
+        exportProposalsJSON();
+      } else {
+        exportSingleStudentJSON();
+      }
+    }
+
+    function exportSingleStudentJSON() {
+      const target = lastStudentSubmission || submissions[0];
+      if (!target) {
+        showToast('Please submit your project proposal first before exporting.');
+        return;
+      }
+      const safeName = (target.student1Name || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const payload = {
+        app: 'AP-CSP-Create-PT-Hub',
+        room: currentRoomCode,
+        exportedAt: new Date().toISOString(),
+        submissions: [target]
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AP_CSP_Proposal_${safeName}_${currentRoomCode}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded your proposal (.JSON)!');
+    }
+
     function exportProposalsJSON() {
+      if (!isTeacherUnlocked) {
+        exportSingleStudentJSON();
+        return;
+      }
       const payload = {
         app: 'AP-CSP-Create-PT-Hub',
         room: currentRoomCode,
@@ -1916,46 +2051,48 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `AP_CSP_Proposals_${currentRoomCode}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `AP_CSP_Proposals_${currentRoomCode}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Proposals exported as .JSON!');
+      showToast('Exported class proposals (.JSON)!');
     }
 
     function importProposalsJSON(event) {
+      if (!isTeacherUnlocked) return;
       const files = Array.from(event.target.files || []);
-      if (!files.length) return;
+      if (files.length === 0) return;
 
-      let importedCount = 0;
-      let filesProcessed = 0;
+      let mergedCount = 0;
+      let processed = 0;
 
       files.forEach(file => {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = e => {
           try {
-            const parsed = JSON.parse(e.target.result);
-            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.submissions) ? parsed.submissions : []);
+            const data = JSON.parse(e.target.result);
+            const incoming = Array.isArray(data) ? data : (Array.isArray(data.submissions) ? data.submissions : []);
             const existingIds = new Set(submissions.map(s => s.id));
-
             incoming.forEach(item => {
               if (item && item.student1Name && Array.isArray(item.ideas)) {
-                if (!existingIds.has(item.id)) {
-                  submissions.unshift(item);
-                  existingIds.add(item.id);
-                  importedCount++;
+                if (!item.id || existingIds.has(item.id)) {
+                  item.id = 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
                 }
+                submissions.unshift(item);
+                existingIds.add(item.id);
+                mergedCount++;
               }
             });
           } catch (err) {
-            console.error('Invalid JSON file:', file.name, err);
+            console.error('Invalid JSON file:', err);
           } finally {
-            filesProcessed++;
-            if (filesProcessed === files.length) {
+            processed++;
+            if (processed === files.length) {
               saveSubmissions();
               renderDashboard();
-              showToast(`Merged ${importedCount} new proposal(s) into ${currentRoomCode}!`);
+              toggleShareModal(false);
+              showToast(`Imported & merged ${mergedCount} student proposal(s)!`);
               event.target.value = '';
             }
           }
@@ -1965,43 +2102,47 @@
     }
 
     function exportToCSV() {
+      if (!isTeacherUnlocked) return;
       const headers = [
-        'Class', 'Submitted At', 'Work Mode', 'Student 1',
-        'Student 2', 'Idea Slot', 'Status', 'Project Title',
-        'Language', 'Problem / Purpose', 'Success Criterion 1', 'Success Criterion 2',
-        'Success Criterion 3', 'Success Criterion 4', 'Success Criterion 5', 'Success Criterion 6',
-        'AP Technical Criteria Count', 'Teacher Feedback'
+        'Class Code',
+        'Submitted At',
+        'Work Mode',
+        'Student 1',
+        'Student 2',
+        'Idea Slot',
+        'Project Title',
+        'Language',
+        'Status',
+        'Problem / Purpose',
+        'Success Criteria',
+        'Teacher Feedback'
       ];
 
-      const rows = [headers.join(',')];
+      const rows = [headers];
       submissions.forEach(sub => {
-        sub.ideas.forEach(idea => {
-          const sc = Array.isArray(idea.successCriteriaList) ? idea.successCriteriaList : [];
-          const row = [
+        (sub.ideas || []).forEach(idea => {
+          rows.push([
             currentRoomCode,
-            sub.submittedAt,
-            sub.workMode,
-            sub.student1Name,
+            sub.submittedAt || '',
+            sub.workMode || '',
+            sub.student1Name || '',
             sub.student2Name || '',
             `Idea #${idea.slot}`,
-            idea.status,
-            idea.title,
-            idea.language,
-            idea.problem,
-            sc[0] || '',
-            sc[1] || '',
-            sc[2] || '',
-            sc[3] || '',
-            sc[4] || '',
-            sc[5] || '',
-            `${(idea.criteria || []).length}/6`,
+            idea.title || '',
+            idea.language || '',
+            idea.status || 'PENDING',
+            idea.problem || '',
+            getIdeaSuccessCriteria(idea).join(' | '),
             sub.teacherFeedback || ''
-          ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
-          rows.push(row.join(','));
+          ]);
         });
       });
 
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const csvContent = rows
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2026,6 +2167,10 @@
         if (cleaned) currentRoomCode = cleaned;
       }
 
+      if (urlView === 'teacher' || urlView === 'dashboard') {
+        isTeacherUnlocked = true;
+      }
+
       const acceptBtn = document.getElementById('confirmModalAcceptBtn');
       if (acceptBtn) {
         acceptBtn.addEventListener('click', () => {
@@ -2034,11 +2179,12 @@
       }
 
       loadSubmissionsForRoom(currentRoomCode);
+      applyRoleVisibility();
       updateRoomUI();
       renderIdeaFormCards();
       updateBadgesAndStats();
 
-      if (urlView === 'teacher' || urlView === 'dashboard') {
+      if (isTeacherUnlocked) {
         switchTab('dashboard');
       } else {
         switchTab('submit');
