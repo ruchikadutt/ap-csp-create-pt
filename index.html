@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AP CSP Create Performance Task — Proposal &amp; Review Hub</title>
+  <title>AP CSP Create Performance Task — Studio Kickoff &amp; Review Hub</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
@@ -24,14 +24,14 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: #0f172a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: #475569;
     }
     @media print {
       body * {
@@ -46,6 +46,7 @@
         top: 0;
         width: 100%;
         background: white !important;
+        color: #0f172a !important;
         padding: 16px !important;
       }
       .no-print {
@@ -54,65 +55,72 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 antialiased min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
 
   <!-- ======================================================================= -->
-  <!-- TOP NAVIGATION HEADER                                                   -->
+  <!-- TOP NAVIGATION BAR (DARK GLASS STUDIO HEADER)                           -->
   <!-- ======================================================================= -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
         <!-- Brand & Course Badge -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="cpu" class="w-5 h-5"></i>
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+            <i data-lucide="terminal" class="w-5 h-5 stroke-[2.5]"></i>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-                AP CSP Create Performance Task
+              <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                AP CSP Create PT <span class="text-cyan-400">Studio</span>
               </h1>
-              <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                1–2 Ideas &bull; Max 2 / Group
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                1–2 Ideas &bull; Max 2 / Team
               </span>
             </div>
-            <p class="text-xs text-slate-500">
-              Student Ideation, Technical Success Criteria &amp; Teacher Approval Hub
+            <p class="text-xs text-slate-400">
+              First Draft: <strong class="text-amber-300">29 Jan 2027</strong> &bull; Final Submission: <strong class="text-emerald-300">1 March 2027</strong>
             </p>
           </div>
         </div>
 
-        <!-- View Switcher Tabs & Utility Actions -->
+        <!-- View Switcher & Utility Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Sync Status & Room Code Badge -->
-          <div id="syncStatusPill" onclick="toggleShareModal(true)" title="Click to configure Class Room Code & Share Links" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-2 cursor-pointer hover:bg-emerald-100 transition">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="syncStatusLabel">GitHub / Local Mode</span>
-            <span id="activeRoomBadge" class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-mono text-[11px] font-bold text-indigo-700">CSP-2026</span>
+          <!-- Room Code Badge -->
+          <div id="syncStatusPill" onclick="toggleShareModal(true)" title="Click to configure Class Room Code & Share Links" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 flex items-center gap-2 cursor-pointer hover:border-cyan-500/50 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="hidden sm:inline text-slate-400">Class</span>
+            <span id="activeRoomBadge" class="font-mono text-xs font-bold text-cyan-300">CSP-2026-2027</span>
           </div>
 
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-            <button id="tabSubmitBtn" type="button" onclick="switchTab('submit')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer">
-              <i data-lucide="file-edit" class="w-4 h-4"></i>
-              <span>Student Form</span>
+          <!-- Segmented Pill Switcher -->
+          <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="tabSubmitBtn" type="button" onclick="switchTab('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Student Kickoff</span>
             </button>
-            <button id="tabDashboardBtn" type="button" onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
-              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <button id="tabDashboardBtn" type="button" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span>Teacher Review</span>
-              <span id="navSubmissionCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">3</span>
+              <span id="navSubmissionCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-extrabold rounded-full bg-slate-800 text-cyan-300">3</span>
             </button>
           </div>
 
           <!-- Share & Sync Hub Button -->
-          <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span>Share &amp; Sync</span>
+            <span>Share &amp; Export</span>
           </button>
 
           <!-- Official Guidelines Button -->
-          <button type="button" onclick="toggleGuidelinesModal(true)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
-            <span class="hidden sm:inline">AP Guidelines</span>
+          <button type="button" onclick="toggleGuidelinesModal(true)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">AP Rules</span>
+          </button>
+
+          <!-- Student Handbook PDF Button -->
+          <button type="button" onclick="openHandbookModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="file-badge" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Handbook PDF</span>
           </button>
         </div>
       </div>
@@ -125,291 +133,294 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- ===================================================================== -->
-    <!-- SECTION 1: STUDENT PROPOSAL SUBMISSION FORM (MIN 1, MAX 2 IDEAS)      -->
+    <!-- SECTION 1: STUDENT KICKOFF STUDIO (BENTO 2-COLUMN LAYOUT)             -->
     <!-- ===================================================================== -->
     <section id="submitView" class="space-y-6">
-      <!-- Intro Banner -->
-      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-2xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30">
-              Minimum 1, Maximum 2 Ideas
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30">
-              Max 2 Students / Group
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30">
-              Min 9 Hours Class Time
-            </span>
-          </div>
-          <h2 class="text-xl sm:text-2xl font-bold">Student Project Proposal Form</h2>
-          <p class="text-indigo-100 text-sm leading-relaxed">
-            Submit <strong>at least 1 required idea</strong> and <strong>at most 2 ideas</strong> for teacher review in Class Room <strong id="bannerRoomCode" class="underline font-mono">CSP-2026</strong>.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 self-start md:self-center shrink-0">
-          <button type="button" onclick="toggleShareModal(true)" class="inline-flex items-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
-            <i data-lucide="share-2" class="w-4 h-4"></i>
-            Share &amp; Export
-          </button>
-          <button type="button" onclick="toggleGuidelinesModal(true)" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition backdrop-blur-sm cursor-pointer">
-            <i data-lucide="info" class="w-4 h-4"></i>
-            College Board Rules
-          </button>
-        </div>
-      </div>
 
-      <!-- Expandable AP CSP Create Task Walkthrough Video Card (Auto-hides if YouTube is blocked) -->
-      <div id="mainVideoCard" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+      <!-- Horizontal 3-Step Kickoff Strip -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-            </div>
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono font-bold text-xs flex items-center justify-center">01</span>
             <div>
-              <h3 class="text-sm font-bold">AP CSP Create Performance Task — Overview &amp; Walkthrough Video</h3>
-              <p class="text-[11px] text-slate-300">Watch before planning your 1–2 project ideas, list abstraction, and student-developed procedure</p>
+              <p class="text-xs font-bold text-white">Team Roster</p>
+              <p class="text-[11px] text-slate-400">Solo or Pair (Full Name)</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              <span>Open on YouTube</span>
-            </a>
-            <button type="button" id="toggleVideoBtn" onclick="toggleVideoDrawer()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="chevron-up" id="toggleVideoIcon" class="w-3.5 h-3.5"></i>
-              <span id="toggleVideoText">Hide Video</span>
-            </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 hidden sm:block"></i>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-mono font-bold text-xs flex items-center justify-center">02</span>
+            <div>
+              <p class="text-xs font-bold text-white">Idea &amp; 4 Criteria</p>
+              <p class="text-[11px] text-slate-400">Purpose + 4 Testable Goals</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 hidden sm:block"></i>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-bold text-xs flex items-center justify-center">03</span>
+            <div>
+              <p class="text-xs font-bold text-white">Teacher Sign-Off</p>
+              <p class="text-[11px] text-slate-400">Draft by 29 Jan 2027</p>
+            </div>
           </div>
         </div>
-        <div id="videoEmbedWrapper" class="p-4 sm:p-5 bg-slate-950 flex flex-col items-center">
-          <div class="w-full max-w-3xl aspect-video rounded-xl overflow-hidden border border-slate-800 shadow-lg bg-black">
-            <iframe
-              id="mainVideoIframe"
-              onerror="handleVideoEmbedError()"
-              class="w-full h-full"
-              src="https://www.youtube.com/embed/K1l_mrGWJWk?rel=0"
-              title="AP CSP Create Performance Task Walkthrough Video"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-            </iframe>
-          </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-mono">
+            Class: <strong id="bannerRoomCode" class="text-cyan-400">CSP-2026-2027</strong>
+          </span>
         </div>
       </div>
 
-      <form id="proposalForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+      <!-- Main Bento Grid: Left (8 cols) = Kickoff Form, Right (4 cols) = Video & Milestones -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Step 1: Team & Collaboration + Project Ideas Count Bar -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <!-- LEFT COLUMN (8 Cols): Streamlined Kickoff Form -->
+        <form id="proposalForm" onsubmit="handleFormSubmit(event)" class="lg:col-span-8 space-y-6">
+
+          <!-- Step 1: Team Information (Only Full Name) -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-5 shadow-xl shadow-black/20">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">1</span>
-                <h3 class="text-lg font-bold text-slate-900">Team &amp; Collaboration (Max 2 Students)</h3>
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono font-bold text-xs border border-cyan-500/30">STEP 01</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">Team Information</h2>
               </div>
-              <span id="groupCapBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="groupCapBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 <i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)
               </span>
             </div>
 
-            <!-- Work Mode Toggle -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-2">Development Work Mode</label>
-              <div class="grid grid-cols-2 gap-3">
-                <button type="button" id="modeSoloBtn" onclick="setWorkMode('Solo')" class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer">
-                  <i data-lucide="user" class="w-4 h-4"></i>
-                  <span>Solo (Individual)</span>
-                </button>
-                <button type="button" id="modePairBtn" onclick="setWorkMode('Pair')" class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer">
-                  <i data-lucide="users" class="w-4 h-4"></i>
-                  <span>Pair (Max 2 Students)</span>
-                </button>
-              </div>
-              <input type="hidden" id="workModeInput" value="Solo" />
+            <!-- Solo / Pair Switcher -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="modeSoloBtn" onclick="setWorkMode('Solo')" class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>Solo (1 Student)</span>
+              </button>
+              <button type="button" id="modePairBtn" onclick="setWorkMode('Pair')" class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Pair (2 Students Max)</span>
+              </button>
             </div>
+            <input type="hidden" id="workModeInput" value="Solo" />
 
-            <!-- Student 1 Details -->
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <!-- Full Name Inputs Only -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="student1Name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Student 1 Full Name *</label>
-                <input type="text" id="student1Name" required placeholder="e.g., Maya Lin" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                <label for="student1Name" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Student 1 Full Name *</label>
+                <input type="text" id="student1Name" required placeholder="e.g., Maya Lin" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20" />
               </div>
-            </div>
 
-            <!-- Student 2 Details (Conditional on Pair mode) -->
-            <div id="partnerContainer" class="hidden space-y-4 bg-indigo-50/50 p-4 rounded-xl border border-indigo-200">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
-                  <i data-lucide="user-plus" class="w-4 h-4"></i> Collaborative Partner (Student 2 of 2)
-                </span>
-                <span class="text-xs font-medium text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md">Group Limit Reached (2/2)</span>
-              </div>
-              <div>
-                <label for="student2Name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Partner Full Name *</label>
-                <input type="text" id="student2Name" placeholder="e.g., Jordan Patel" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
-              </div>
-              <div>
-                <label for="collabPlan" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Collaboration &amp; Pair-Programming Plan *</label>
-                <textarea id="collabPlan" rows="2" placeholder="Describe how you and your partner will divide coding tasks (e.g., driver/navigator roles, module ownership). Note: Video & PPR must still be created independently." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+              <div id="partnerContainer" class="hidden">
+                <label for="student2Name" class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">Partner Full Name (Student 2) *</label>
+                <input type="text" id="student2Name" placeholder="e.g., Jordan Patel" class="w-full px-3.5 py-2.5 bg-slate-950 border border-cyan-500/50 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20" />
               </div>
             </div>
           </div>
 
-          <!-- Project Ideas Constraint & Action Card -->
-          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between space-y-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">2</span>
-                  <h3 class="text-base font-bold text-slate-900">Project Ideas</h3>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  Minimum 1, Maximum 2
-                </span>
-              </div>
-
-              <p class="text-xs text-slate-600 leading-relaxed">
-                <strong>Idea #1 is required.</strong> You may optionally add a <strong>2nd backup idea (max 2 total)</strong> so your teacher can compare both and approve 1 winning idea.
-              </p>
-
-              <!-- Dynamic Idea Count & Add/Remove Control -->
-              <div id="ideaCountControlBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-slate-700">Active Ideas: <span class="text-indigo-600">1 of 2</span></span>
-                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Min 1 Met</span>
-                </div>
-                <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
-                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                  <span>+ Add Optional 2nd Idea (Max 2)</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-slate-700 space-y-1">
-              <div class="font-bold text-emerald-900 flex items-center gap-1.5">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-                How Teacher Approval Works
-              </div>
-              <p class="text-emerald-800 leading-relaxed">
-                Your teacher will review your submitted idea(s) and <strong>approve 1 idea</strong> (automatically rejecting the second if 2 were submitted) or return feedback for revision.
-              </p>
-            </div>
+          <!-- Step 2: Project Idea Card(s) -->
+          <div id="ideasFormGrid" class="space-y-6">
+            <!-- Dynamically rendered by renderIdeaFormCards() -->
           </div>
-        </div>
 
-        <!-- Step 2: Idea #1 (Required) and Optional Idea #2 Cards -->
-        <div id="ideasFormGrid" class="grid grid-cols-1 max-w-4xl mx-auto gap-6">
-          <!-- Dynamically populated on load -->
-        </div>
-
-        <!-- Step 3: Academic Integrity & Attestation + Submit -->
-        <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-3 max-w-3xl">
-            <div class="flex items-start gap-3">
-              <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-              <div class="space-y-1">
-                <h4 class="text-sm font-bold text-amber-900">Academic Integrity &amp; AI Policy Attestation</h4>
-                <p class="text-xs text-amber-800 leading-relaxed">
-                  Per College Board guidelines, any code, media, APIs, or Generative AI assistance must be acknowledged via comments in <strong>Component A (Program Code)</strong>. All comments and course content <strong>must be removed</strong> from screen captures in <strong>Component C (Personalized Project Reference)</strong> to avoid a score of 0.
-                </p>
-              </div>
-            </div>
-
-            <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border border-amber-200/80 cursor-pointer hover:bg-amber-50/30 transition">
-              <input type="checkbox" id="integrityCheck" required class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer" />
-              <span class="text-xs font-medium text-slate-700 leading-snug">
-                I/We attest that our group has at most 2 members, we have submitted 1–2 original ideas, we will collaborate <strong>only</strong> on program code development, and we will complete our Video (Component B) and Personalized Project Reference (Component C) strictly individually. *
+          <!-- Step 3: Integrity Confirmation & Submit -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 space-y-4">
+            <label class="flex items-start gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+              <input type="checkbox" id="integrityCheck" required class="mt-0.5 w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
+              <span class="text-xs font-medium text-slate-300 leading-relaxed">
+                I/We confirm our team has at most 2 members, we will collaborate <strong class="text-white">only</strong> on program code development, and we will complete the Video and Personalized Project Reference individually. *
               </span>
             </label>
+
+            <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="rocket" class="w-4 h-4"></i>
+              <span id="submitBtnText">Submit 1 Proposal for Review</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- RIGHT COLUMN (4 Cols): Video Guide, Timeline Milestones & Optional 2nd Idea -->
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+
+          <!-- Right-Side Walkthrough Video Card -->
+          <div id="mainVideoCard" class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl shadow-black/20">
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs font-extrabold text-white">Create PT Walkthrough</h3>
+                  <p class="text-[10px] text-slate-400">Watch before locking your idea</p>
+                </div>
+              </div>
+              <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-bold inline-flex items-center gap-1 transition">
+                <span>YouTube</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+            <div id="videoEmbedWrapper" class="bg-black">
+              <div class="w-full aspect-video">
+                <iframe
+                  id="mainVideoIframe"
+                  onerror="handleVideoEmbedError()"
+                  class="w-full h-full"
+                  src="https://www.youtube.com/embed/K1l_mrGWJWk?rel=0"
+                  title="AP CSP Create Performance Task Walkthrough Video"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            </div>
           </div>
 
-          <button type="submit" class="shrink-0 py-4 px-7 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span id="submitBtnText">Submit 1 Proposal for Review</span>
-          </button>
-        </div>
-      </form>
+          <!-- Vertical Milestone Timeline Card -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-cyan-400"></i> Project Schedule
+              </h3>
+              <span class="text-[11px] font-mono text-slate-400">2027 Cohort</span>
+            </div>
+
+            <div class="relative pl-5 border-l-2 border-slate-800 space-y-4">
+              <!-- Milestone 1 -->
+              <div class="relative">
+                <span class="w-3 h-3 rounded-full bg-cyan-400 ring-4 ring-slate-900 absolute -left-[27px] top-1"></span>
+                <p class="text-[11px] font-mono font-bold uppercase text-cyan-400">Now &bull; Phase 1</p>
+                <p class="text-xs font-bold text-white">Proposal &amp; 4 Success Criteria</p>
+                <p class="text-[11px] text-slate-400">Get teacher approval before building.</p>
+              </div>
+
+              <!-- Milestone 2 -->
+              <div class="relative">
+                <span class="w-3 h-3 rounded-full bg-amber-400 ring-4 ring-slate-900 absolute -left-[27px] top-1"></span>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-mono font-bold uppercase text-amber-300">First Draft</p>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono font-extrabold text-[11px]">
+                    29 Jan 2027
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-white mt-0.5">Working Core Prototype</p>
+                <p class="text-[11px] text-slate-400">List + procedure with selection/iteration.</p>
+              </div>
+
+              <!-- Milestone 3 -->
+              <div class="relative">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 ring-4 ring-slate-900 absolute -left-[27px] top-1"></span>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-mono font-bold uppercase text-emerald-300">Final Due</p>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-extrabold text-[11px]">
+                    1 March 2027
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-white mt-0.5">Code PDF, Video (&le;1m) &amp; PPR</p>
+                <p class="text-[11px] text-slate-400">All 4 success criteria verified.</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="openHandbookModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Open Student Handbook (PDF)</span>
+            </button>
+          </div>
+
+          <!-- Optional 2nd Idea Card -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Backup Project Idea</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                Optional
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Want a fallback option? Add a 2nd idea so your teacher can pick the best fit.
+            </p>
+            <div id="ideaCountControlBox" class="space-y-2.5">
+              <!-- Populated by renderIdeaFormCards() -->
+            </div>
+          </div>
+
+        </aside>
+      </div>
     </section>
 
     <!-- ===================================================================== -->
     <!-- SECTION 2: TEACHER REVIEW & APPROVAL DASHBOARD                        -->
     <!-- ===================================================================== -->
     <section id="dashboardView" class="hidden space-y-6">
-      <!-- Top Summary Stats -->
+      <!-- Top Summary Stats Bento -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 flex items-center justify-center shrink-0">
             <i data-lucide="folder-kanban" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-xs font-medium text-slate-500">Total Student Teams</p>
-            <p id="statTotalTeams" class="text-2xl font-extrabold text-slate-900">0</p>
+            <p class="text-xs font-medium text-slate-400">Total Teams</p>
+            <p id="statTotalTeams" class="text-2xl font-extrabold text-white">0</p>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
             <i data-lucide="clock" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-xs font-medium text-slate-500">Pending Review</p>
-            <p id="statPendingCount" class="text-2xl font-extrabold text-amber-600">0</p>
+            <p class="text-xs font-medium text-slate-400">Pending Review</p>
+            <p id="statPendingCount" class="text-2xl font-extrabold text-amber-400">0</p>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-xs font-medium text-slate-500">Approved (1 Selected)</p>
-            <p id="statApprovedCount" class="text-2xl font-extrabold text-emerald-600">0</p>
+            <p class="text-xs font-medium text-slate-400">Approved (1 Selected)</p>
+            <p id="statApprovedCount" class="text-2xl font-extrabold text-emerald-400">0</p>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
             <i data-lucide="x-circle" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-xs font-medium text-slate-500">Needs Revision</p>
-            <p id="statRejectedCount" class="text-2xl font-extrabold text-rose-600">0</p>
+            <p class="text-xs font-medium text-slate-400">Needs Revision</p>
+            <p id="statRejectedCount" class="text-2xl font-extrabold text-rose-400">0</p>
           </div>
         </div>
       </div>
 
       <!-- Filter Bar & Export Controls -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- Status Filter Pills -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setStatusFilter('ALL')" id="filter_ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition cursor-pointer">
+          <button type="button" onclick="setStatusFilter('ALL')" id="filter_ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer">
             All Submissions
           </button>
-          <button type="button" onclick="setStatusFilter('PENDING')" id="filter_PENDING" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          <button type="button" onclick="setStatusFilter('PENDING')" id="filter_PENDING" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
             Pending Review
           </button>
-          <button type="button" onclick="setStatusFilter('APPROVED')" id="filter_APPROVED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          <button type="button" onclick="setStatusFilter('APPROVED')" id="filter_APPROVED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
             Approved
           </button>
-          <button type="button" onclick="setStatusFilter('REJECTED')" id="filter_REJECTED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          <button type="button" onclick="setStatusFilter('REJECTED')" id="filter_REJECTED" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
             Rejected / Revision
           </button>
         </div>
 
-        <!-- Search & Export Buttons -->
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="relative flex-1 sm:w-64">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Search student, title, language..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Search student, title, language..." class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
           </div>
 
-          <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="upload-cloud" class="w-4 h-4"></i>
             Import / Share
           </button>
 
-          <button type="button" onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="download" class="w-4 h-4"></i>
             Export CSV
           </button>
@@ -425,66 +436,68 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: SHARE & SYNC HUB (CLASS ROOM CODE, DIRECT LINKS, BACKUPS)      -->
+  <!-- MODAL 1: SHARE & SYNC HUB                                               -->
   <!-- ======================================================================= -->
-  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden text-slate-100">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <i data-lucide="share-2" class="w-5 h-5"></i>
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </div>
           <div>
-            <h3 class="font-bold text-base">Class Sharing &amp; Proposal Export Hub</h3>
-            <p class="text-xs text-emerald-100">Share direct student links or export/merge student JSON proposal files</p>
+            <h3 class="font-bold text-base text-white">Class Sharing &amp; Proposal Export Hub</h3>
+            <p class="text-xs text-slate-400">Share direct student links or export/merge student JSON proposal files</p>
           </div>
         </div>
-        <button type="button" onclick="toggleShareModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+        <button type="button" onclick="toggleShareModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5 text-sm">
         <!-- 1. Class Room Code Switcher -->
-        <div class="space-y-2.5 bg-indigo-50/70 p-4 rounded-xl border border-indigo-200">
+        <div class="space-y-2.5 bg-slate-950 p-4 rounded-xl border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="roomCodeInput" class="text-xs font-extrabold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
-              <i data-lucide="radio" class="w-4 h-4 text-indigo-600"></i> 1. Active Class Room Code
+            <label for="roomCodeInput" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-4 h-4"></i> 1. Active Class Code
             </label>
-            <span id="modalSyncDetail" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-700 border border-emerald-200">
-              GitHub / Local Mode
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              GitHub / Browser Sync
             </span>
           </div>
-          <p class="text-xs text-slate-600">
-            Organize proposals by class period (e.g., <code class="font-mono bg-white px-1 rounded">CSP-2026</code> or <code class="font-mono bg-white px-1 rounded">APCSP-P2</code>).
+          <p class="text-xs text-slate-400">
+            Organize proposals by class code (e.g., <code class="font-mono bg-slate-900 text-cyan-300 px-1.5 py-0.5 rounded">CSP-2026-2027</code> or <code class="font-mono bg-slate-900 text-cyan-300 px-1.5 py-0.5 rounded">CSP-2026-2027-P2</code>).
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="roomCodeInput" placeholder="e.g., APCSP-P2" class="flex-1 px-3.5 py-2 bg-white border border-indigo-300 rounded-xl text-xs font-mono font-bold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" onclick="applyRoomCodeFromInput()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Switch Room
+            <input type="text" id="roomCodeInput" placeholder="e.g., CSP-2026-2027" class="flex-1 px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono font-bold uppercase text-white focus:outline-none focus:border-cyan-400" />
+            <button type="button" onclick="applyRoomCodeFromInput()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Switch Class
             </button>
           </div>
         </div>
 
         <!-- 2. Direct Student & Teacher Links -->
-        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <i data-lucide="link" class="w-4 h-4 text-indigo-600"></i> 2. Direct Links (Includes Room Code)
+        <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="link" class="w-4 h-4 text-cyan-400"></i> 2. Direct Links (Includes Room Code)
           </label>
 
           <div class="space-y-1">
-            <span class="text-[11px] font-bold text-indigo-700">Student Submission Form Link (Post to Google Classroom / Canvas):</span>
+            <span class="text-[11px] font-bold text-cyan-300">Student Kickoff Link (Post to Google Classroom / Canvas):</span>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="shareStudentUrlInput" readonly class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:outline-none" />
-              <button type="button" onclick="copyShareUrl('shareStudentUrlInput', 'Student form link copied!')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
+              <input type="text" id="shareStudentUrlInput" readonly class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none" />
+              <button type="button" onclick="copyShareUrl('shareStudentUrlInput', 'Student link copied!')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Student Link
               </button>
             </div>
           </div>
 
           <div class="space-y-1 pt-1">
-            <span class="text-[11px] font-bold text-emerald-700">Teacher Review Dashboard Link (Bookmark for Grading):</span>
+            <span class="text-[11px] font-bold text-emerald-300">Teacher Review Link (Bookmark for Grading):</span>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="shareTeacherUrlInput" readonly class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:outline-none" />
-              <button type="button" onclick="copyShareUrl('shareTeacherUrlInput', 'Teacher dashboard link copied!')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
+              <input type="text" id="shareTeacherUrlInput" readonly class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none" />
+              <button type="button" onclick="copyShareUrl('shareTeacherUrlInput', 'Teacher link copied!')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Teacher Link
               </button>
             </div>
@@ -493,30 +506,30 @@
 
         <!-- 3. Student JSON Export & Teacher Merge -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+          <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                 <i data-lucide="file-down" class="w-4 h-4"></i> Student Export (.JSON)
               </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Students download their proposal <code class="font-mono bg-slate-100 px-1 rounded">.json</code> file to submit on Google Classroom / Canvas.
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Students download their proposal <code class="font-mono bg-slate-900 text-slate-200 px-1 rounded">.json</code> file to submit on Google Classroom / Canvas.
               </p>
             </div>
-            <button type="button" onclick="exportProposalsJSON()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <button type="button" onclick="exportProposalsJSON()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="download" class="w-4 h-4"></i> Download Proposal (.JSON)
             </button>
           </div>
 
-          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+          <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                 <i data-lucide="file-up" class="w-4 h-4"></i> Teacher Import &amp; Merge (.JSON)
               </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Select one or multiple student <code class="font-mono bg-slate-100 px-1 rounded">.json</code> files to merge into your review dashboard.
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Select one or multiple student <code class="font-mono bg-slate-900 text-slate-200 px-1 rounded">.json</code> files to merge into your dashboard.
               </p>
             </div>
-            <label class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <label class="w-full py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> Upload &amp; Merge (.JSON)
               <input type="file" accept=".json,application/json" multiple onchange="importProposalsJSON(event)" class="hidden" />
             </label>
@@ -524,8 +537,8 @@
         </div>
       </div>
 
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button type="button" onclick="toggleShareModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+      <div class="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="toggleShareModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
           Done
         </button>
       </div>
@@ -535,94 +548,68 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: OFFICIAL AP CSP COLLEGE BOARD GUIDELINES                       -->
   <!-- ======================================================================= -->
-  <div id="guidelinesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
+  <div id="guidelinesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden text-slate-200">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
+          <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
           <div>
-            <h3 class="font-bold text-base">Official AP CSP Create Performance Task Guidelines</h3>
-            <p class="text-xs text-indigo-100">College Board Student Handout &amp; Course Framework Reference</p>
+            <h3 class="font-bold text-base text-white">Official AP CSP Create Performance Task Guidelines</h3>
+            <p class="text-xs text-slate-400">College Board Student Handout &amp; Course Framework Reference</p>
           </div>
         </div>
-        <button type="button" onclick="toggleGuidelinesModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+        <button type="button" onclick="toggleGuidelinesModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
-        <!-- Embedded Reference Video Inside Guidelines Modal (Auto-hides if blocked) -->
-        <div id="modalVideoSection" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-          <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
-            <span class="font-bold flex items-center gap-1.5">
-              <i data-lucide="youtube" class="w-4 h-4 text-rose-400"></i> AP CSP Create Task Walkthrough Video
-            </span>
-            <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:text-white underline font-semibold">
-              Watch on YouTube &rarr;
-            </a>
-          </div>
-          <div id="modalVideoAspect" class="aspect-video w-full bg-black">
-            <iframe
-              id="modalVideoIframe"
-              onerror="handleVideoEmbedError()"
-              class="w-full h-full"
-              src="https://www.youtube.com/embed/K1l_mrGWJWk?rel=0"
-              title="AP CSP Create Performance Task Walkthrough Video"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-            </iframe>
-          </div>
-        </div>
-
-        <!-- Time & Collaboration Rules -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
-            <h4 class="font-bold text-indigo-900 flex items-center gap-1.5">
-              <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i> Dedicated Class Time
+          <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-1.5">
+            <h4 class="font-bold text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4"></i> Dedicated Class Time
             </h4>
-            <p class="text-xs text-indigo-800 leading-relaxed">
-              Students receive a <strong>minimum of 9 hours</strong> (up to 12 hours per course overview) of dedicated class time to develop, test, and submit all three Create PT components.
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Students receive a <strong>minimum of 9 hours</strong> of dedicated class time to develop, test, and submit all three Create PT components.
             </p>
           </div>
-          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-            <h4 class="font-bold text-emerald-900 flex items-center gap-1.5">
-              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i> Collaboration Policy (Max 2)
+          <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+            <h4 class="font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4"></i> Collaboration Policy (Max 2)
             </h4>
-            <p class="text-xs text-emerald-800 leading-relaxed">
-              Collaboration with a partner (maximum 2 students) is allowed <strong>ONLY on Component A (Program Code)</strong>. Component B (Video) and Component C (PPR) must be completed strictly individually.
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Collaboration with a partner (max 2 students) is allowed <strong>ONLY on Component A (Program Code)</strong>. Video &amp; PPR must be completed strictly individually.
             </p>
           </div>
         </div>
 
-        <!-- 3 Required Submission Components -->
         <div class="space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Three Required Submission Components</h4>
+          <h4 class="font-bold text-white text-xs uppercase tracking-wider">Three Required Submission Components</h4>
           <div class="space-y-2.5">
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-              <p class="font-bold text-slate-900 text-xs">Component A: Program Code (PDF — Solo or Pair)</p>
-              <p class="text-xs text-slate-600 mt-1">
-                Must include: (1) Input from user, device, online data stream, or file; (2) Use of at least one <strong>list or collection type</strong> managing program complexity; (3) A <strong>student-developed procedure</strong> with defined name, return type (if needed), and &ge;1 parameter; (4) An <strong>algorithm with sequencing, selection, and iteration</strong> inside that procedure; (5) A call to that procedure; and (6) Output based on input/functionality.
+            <div class="p-3.5 rounded-xl border border-slate-800 bg-slate-950">
+              <p class="font-bold text-cyan-300 text-xs">Component A: Program Code (PDF — Solo or Pair)</p>
+              <p class="text-xs text-slate-400 mt-1">
+                Must include: (1) Input from user, device, online data stream, or file; (2) Use of at least one <strong class="text-slate-200">list or collection type</strong>; (3) A <strong class="text-slate-200">student-developed procedure</strong> with defined name, return type (if needed), &amp; &ge;1 parameter; (4) An <strong class="text-slate-200">algorithm with sequencing, selection, and iteration</strong> inside that procedure; (5) A call to that procedure; and (6) Output based on input.
               </p>
             </div>
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-              <p class="font-bold text-slate-900 text-xs">Component B: Video (Strictly Individual)</p>
-              <p class="text-xs text-slate-600 mt-1">
-                Demonstrates program running (input, functionality, output). Format: <code class="font-mono">.webm, .mp4, .wmv, .avi, or .mov</code>, <strong>&le; 1 minute</strong>, <strong>&le; 30MB</strong>. Must <strong>NOT</strong> contain voice narration (text captions encouraged) or any distinguishing personal information.
+            <div class="p-3.5 rounded-xl border border-slate-800 bg-slate-950">
+              <p class="font-bold text-amber-300 text-xs">Component B: Video (Strictly Individual)</p>
+              <p class="text-xs text-slate-400 mt-1">
+                Demonstrates program running (input, functionality, output). Format: <code class="font-mono text-slate-200">.webm, .mp4, .wmv, .avi, or .mov</code>, <strong class="text-slate-200">&le; 1 minute</strong>, <strong class="text-slate-200">&le; 30MB</strong>. No voice narration or personal identifying info.
               </p>
             </div>
-            <div class="p-3.5 rounded-xl border border-rose-200 bg-rose-50/50">
-              <p class="font-bold text-rose-900 text-xs">Component C: Personalized Project Reference (Strictly Individual)</p>
-              <p class="text-xs text-rose-800 mt-1">
-                4 clean code screen captures (&ge;10pt font, not blurry): Procedure definition, Procedure call, List population, and List usage. <strong>CRITICAL:</strong> Must contain <strong>NO comments</strong> and NO course content, or the Create PT &amp; written response receive a score of <strong>0</strong>.
+            <div class="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10">
+              <p class="font-bold text-rose-300 text-xs">Component C: Personalized Project Reference (Strictly Individual)</p>
+              <p class="text-xs text-rose-200/80 mt-1">
+                4 clean code screenshots (&ge;10pt font): Procedure definition, Procedure call, List population, and List usage. <strong>CRITICAL:</strong> Must contain <strong>NO comments</strong>, or the Create PT &amp; written response receive a score of <strong>0</strong>.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button type="button" onclick="toggleGuidelinesModal(false)" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+      <div class="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="toggleGuidelinesModal(false)" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer">
           Got It
         </button>
       </div>
@@ -630,17 +617,148 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 3: FULL PROPOSAL RUBRIC INSPECTION & PRINT SHEET                  -->
+  <!-- MODAL 2B: PRINTABLE AP CSP STUDENT HANDBOOK (PDF)                       -->
   <!-- ======================================================================= -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between no-print">
-        <div class="flex items-center gap-2">
-          <i data-lucide="file-text" class="w-5 h-5 text-indigo-400"></i>
-          <h3 class="font-bold text-base">Detailed Proposal &amp; AP CSP Rubric Inspection</h3>
+  <div id="handbookModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden text-slate-900">
+      <div class="px-6 py-4 bg-slate-950 text-white flex items-center justify-between no-print">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="file-badge" class="w-5 h-5 text-indigo-400"></i>
+          <div>
+            <h3 class="font-bold text-base">AP CSP Create Performance Task — Student Handbook</h3>
+            <p class="text-xs text-slate-400">Class CSP-2026-2027 &bull; Print or Save as PDF for Reference</p>
+          </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="printHandbookPDF()" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Save / Print Handbook PDF
+          </button>
+          <button type="button" onclick="closeHandbookModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="handbookPrintBody" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-slate-800 leading-relaxed">
+        <!-- Title Header -->
+        <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">AP Computer Science Principles &bull; Class CSP-2026-2027</p>
+            <h2 class="text-2xl font-extrabold text-slate-950">Create Performance Task Student Handbook</h2>
+          </div>
+          <div class="text-xs font-semibold text-slate-600 sm:text-right">
+            <p>First Draft Due: <strong class="text-slate-950">29 Jan 2027</strong></p>
+            <p>Final Submission: <strong class="text-slate-950">1 March 2027</strong></p>
+          </div>
+        </div>
+
+        <!-- 1. Overview & Milestones -->
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">1. Task Overview &amp; Class Milestones</h3>
+          <p class="text-xs text-slate-700">
+            The Create Performance Task assesses your ability to design and implement a computer program that solves a problem, enables innovation, or explores a personal interest. You will be provided a minimum of <strong>9 hours</strong> of dedicated class time.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
+              <p class="text-[11px] font-bold uppercase text-indigo-700">Phase 1 &bull; Kickoff</p>
+              <p class="text-xs font-extrabold text-slate-900">Proposal &amp; 4–6 Criteria</p>
+              <p class="text-[11px] text-slate-600">Submit 1–2 project ideas and receive teacher approval before coding.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
+              <p class="text-[11px] font-bold uppercase text-amber-800">Phase 2 &bull; 29 Jan 2027</p>
+              <p class="text-xs font-extrabold text-slate-900">First Draft Checkpoint</p>
+              <p class="text-[11px] text-slate-700">Working core prototype with list abstraction &amp; custom procedure.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+              <p class="text-[11px] font-bold uppercase text-emerald-800">Phase 3 &bull; 1 March 2027</p>
+              <p class="text-xs font-extrabold text-slate-900">Final Submission</p>
+              <p class="text-[11px] text-slate-700">Program Code PDF, Video (&le;1 min), and Personalized Project Reference.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Collaboration & Academic Integrity -->
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">2. Collaboration Policy (Maximum 2 Students)</h3>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-700">
+            <li><strong>Team Size:</strong> You may work independently (Solo) or with <strong>one partner</strong> (Pair &mdash; maximum 2 students).</li>
+            <li><strong>Where Collaboration Is Allowed:</strong> You may collaborate with your partner <strong>ONLY</strong> while developing the <strong>Program Code</strong> (Component A).</li>
+            <li><strong>Strictly Individual Work:</strong> Your <strong>Video</strong> (Component B) and <strong>Personalized Project Reference</strong> (Component C) must be created 100% independently without assistance from your partner or anyone else.</li>
+            <li><strong>Attribution:</strong> Any external libraries, starter code, or AI/online snippets used must be clearly cited with comments in your full Program Code PDF (never in the PPR screenshots).</li>
+          </ul>
+        </div>
+
+        <!-- 3. Six Required Program Code Checkpoints -->
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">3. Six Required Program Code Elements</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>1. Program Input:</strong> Accepts input from a user (clicks, keyboard), device sensor, file, or online data stream that affects program behavior.
+            </div>
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>2. List / Collection:</strong> Stores multiple data items in a list/array and uses that list to manage complexity (not just simple parallel variables).
+            </div>
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>3. Student-Developed Procedure:</strong> Defines a custom procedure/function with a clear name, return type (if needed), and at least one parameter.
+            </div>
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>4. Algorithm Inside Procedure:</strong> Combines <strong>sequencing</strong>, <strong>selection</strong> (<code>if/else</code>), and <strong>iteration</strong> (<code>for/while</code> loop) inside your procedure.
+            </div>
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>5. Procedure Call:</strong> Explicitly calls your student-developed procedure and passes an argument that influences execution.
+            </div>
+            <div class="p-2.5 rounded-lg border border-slate-300">
+              <strong>6. Program Output:</strong> Produces visual, textual, or audible output based on the program's inputs and list processing.
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Final Digital Portfolio Deliverables -->
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-wide border-b border-slate-200 pb-1">4. Final AP Digital Portfolio Deliverables</h3>
+          <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-300 p-2 font-extrabold">Component</th>
+                <th class="border border-slate-300 p-2 font-extrabold">Format &amp; Limits</th>
+                <th class="border border-slate-300 p-2 font-extrabold">Key Rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-300 p-2 font-bold">A. Program Code</td>
+                <td class="border border-slate-300 p-2">Single <code>.pdf</code> file</td>
+                <td class="border border-slate-300 p-2">Complete source code; cite any external code/libraries in comments.</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-300 p-2 font-bold">B. Video</td>
+                <td class="border border-slate-300 p-2"><code>.mp4, .mov, .webm, .avi, .wmv</code> (&le; 1 min, &le; 30 MB)</td>
+                <td class="border border-slate-300 p-2">Shows input, functionality, and output running. No voice narration or student name/face.</td>
+              </tr>
+              <tr class="bg-rose-50">
+                <td class="border border-slate-300 p-2 font-bold text-rose-900">C. Personalized Project Reference (PPR)</td>
+                <td class="border border-slate-300 p-2">4 Code Screenshots (&ge; 10pt font)</td>
+                <td class="border border-slate-300 p-2 text-rose-900"><strong>ZERO COMMENTS ALLOWED</strong> in PPR screenshots (Procedure def, Procedure call, List creation, List usage).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: FULL PROPOSAL RUBRIC INSPECTION & PRINT SHEET                  -->
+  <!-- ======================================================================= -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden text-slate-900">
+      <div class="px-6 py-4 bg-slate-950 text-white flex items-center justify-between no-print">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-cyan-400"></i>
+          <h3 class="font-bold text-base">Detailed Proposal &amp; Print Sheet</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
           </button>
           <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer">
@@ -655,22 +773,22 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- CUSTOM CONFIRMATION MODAL (NEVER USES window.confirm / alert)           -->
+  <!-- CUSTOM CONFIRMATION MODAL                                               -->
   <!-- ======================================================================= -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center gap-3 text-rose-600">
-        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3 text-rose-400">
+        <div class="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
-        <h3 id="confirmModalTitle" class="font-bold text-base text-slate-900">Confirm Action</h3>
+        <h3 id="confirmModalTitle" class="font-bold text-base text-white">Confirm Action</h3>
       </div>
-      <p id="confirmModalBody" class="text-xs text-slate-600 leading-relaxed"></p>
+      <p id="confirmModalBody" class="text-xs text-slate-300 leading-relaxed"></p>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
           Cancel
         </button>
-        <button type="button" id="confirmModalAcceptBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">
+        <button type="button" id="confirmModalAcceptBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-slate-950 cursor-pointer">
           Confirm
         </button>
       </div>
@@ -678,13 +796,13 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-semibold">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-cyan-500/40 flex items-center gap-2.5 text-xs font-bold">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0"></i>
     <span id="toastMessage">Action completed!</span>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MAIN APPLICATION LOGIC (COMPLETE & SELF-CONTAINED)                      -->
+  <!-- MAIN APPLICATION LOGIC                                                  -->
   <!-- ======================================================================= -->
   <script>
     // -------------------------------------------------------------------------
@@ -731,7 +849,6 @@
         workMode: 'Pair',
         student1Name: 'Maya Lin',
         student2Name: 'Jordan Patel',
-        collabPlan: 'Maya will build the list filtering & scoring algorithm; Jordan will design the UI inputs, game loop, and test edge cases.',
         teacherFeedback: '',
         ideas: [
           {
@@ -739,7 +856,6 @@
             title: 'EcoRoute Campus Commute Optimizer',
             language: 'Python (Pygame / Tkinter)',
             problem: 'Students driving solo to campus increase traffic congestion and carbon emissions without knowing who lives along their route.',
-            ideaSummary: 'An interactive route-matching app that stores student pickup locations in lists and calculates optimal carpool matches with lowest CO2 impact.',
             successCriteriaList: [
               'User can enter a starting neighborhood, arrival time, and maximum detour miles without crashing on blank or invalid numbers.',
               'Program stores at least 10 campus commuter profiles in a structured list and dynamically adds new entries.',
@@ -754,7 +870,6 @@
             title: 'Rhythm & Melody Ear-Trainer',
             language: 'JavaScript (p5.js / HTML5)',
             problem: 'Beginner band students struggle to identify musical intervals by ear during solo home practice.',
-            ideaSummary: 'A browser-based ear-training game that plays two random notes from a scale list and scores the student’s interval guesses.',
             successCriteriaList: [
               'User can choose a difficulty level (Major Scale or Chromatic) and click interval buttons to submit guesses.',
               'Note frequencies are stored in a list and randomly paired on each round.',
@@ -773,7 +888,6 @@
         workMode: 'Solo',
         student1Name: 'Devon Brooks',
         student2Name: '',
-        collabPlan: '',
         teacherFeedback: 'Idea #1 has a strong data abstraction and clear success criteria. Approved to begin coding!',
         ideas: [
           {
@@ -781,7 +895,6 @@
             title: 'Smart Pantry Recipe & Expiry Tracker',
             language: 'JavaScript (HTML/CSS/JS)',
             problem: 'Households throw away fresh groceries because they forget expiration dates and struggle to find recipes using ingredients on hand.',
-            ideaSummary: 'A kitchen inventory manager that alerts users when items expire within 3 days and recommends matching recipes from a recipe collection.',
             successCriteriaList: [
               'User can add ingredients with quantities and days-until-expiration into the active pantry list.',
               'Procedure findUrgentRecipes(daysLimit) loops through pantry items, selects expiring foods, and matches them against a recipe list.',
@@ -796,7 +909,6 @@
             title: 'Flashcard Spaced-Repetition Quizzer',
             language: 'Python',
             problem: 'Students spend equal time reviewing terms they already know instead of focusing on difficult vocabulary.',
-            ideaSummary: 'A terminal quiz app that moves missed vocabulary words into a high-priority review list.',
             successCriteriaList: [
               'User types definitions or selects multiple-choice answers for a deck of at least 12 terms.',
               'Missed terms are appended to a priority review list and re-tested more frequently.',
@@ -815,7 +927,6 @@
         workMode: 'Solo',
         student1Name: 'Sofia Alvarez',
         student2Name: '',
-        collabPlan: '',
         teacherFeedback: '',
         ideas: [
           {
@@ -823,7 +934,6 @@
             title: 'Study Focus & Break Interval Coach',
             language: 'MIT App Inventor / Snap!',
             problem: 'High schoolers lose focus during long homework sessions and forget to take structured breaks.',
-            ideaSummary: 'A customizable Pomodoro study planner that logs completed focus blocks into a session list and adjusts break length based on self-reported fatigue.',
             successCriteriaList: [
               'User selects subject category, study duration, and post-session energy rating (1–5).',
               'Each completed session is recorded in a history list to track daily focus minutes.',
@@ -840,7 +950,7 @@
     // -------------------------------------------------------------------------
     // 2. APPLICATION STATE & STORAGE
     // -------------------------------------------------------------------------
-    let currentRoomCode = 'CSP-2026';
+    let currentRoomCode = 'CSP-2026-2027';
     let submissions = [];
     let hasSecondIdea = false;
     let activeStatusFilter = 'ALL';
@@ -884,8 +994,7 @@
       } catch (err) {
         console.error('Failed to read localStorage:', err);
       }
-      // Seed default sample submissions for CSP-2026 on first load so teacher can preview workflow
-      if (room === 'CSP-2026') {
+      if (room === 'CSP-2026-2027') {
         submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
         saveSubmissions();
       } else {
@@ -903,26 +1012,11 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3. VIDEO EMBED FALLBACK & DRAWER TOGGLE
+    // 3. VIDEO EMBED FALLBACK
     // -------------------------------------------------------------------------
     function handleVideoEmbedError() {
       const mainCard = document.getElementById('mainVideoCard');
-      const modalAspect = document.getElementById('modalVideoAspect');
       if (mainCard) mainCard.classList.add('hidden');
-      if (modalAspect) modalAspect.classList.add('hidden');
-    }
-
-    function toggleVideoDrawer() {
-      const wrapper = document.getElementById('videoEmbedWrapper');
-      const text = document.getElementById('toggleVideoText');
-      const icon = document.getElementById('toggleVideoIcon');
-      if (!wrapper) return;
-      const isHidden = wrapper.classList.toggle('hidden');
-      if (text) text.textContent = isHidden ? 'Show Video' : 'Hide Video';
-      if (icon) {
-        icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
-        if (window.lucide) lucide.createIcons();
-      }
     }
 
     // -------------------------------------------------------------------------
@@ -937,14 +1031,14 @@
       if (tabName === 'dashboard') {
         submitView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
-        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
-        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
+        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
         renderDashboard();
       } else {
         dashboardView.classList.add('hidden');
         submitView.classList.remove('hidden');
-        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
-        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
+        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
       }
     }
 
@@ -968,7 +1062,7 @@
       if (!input) return;
       const cleaned = input.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
       if (!cleaned) {
-        showToast('Please enter a valid room code (letters/numbers).');
+        showToast('Please enter a valid class code (letters/numbers).');
         return;
       }
       currentRoomCode = cleaned;
@@ -976,7 +1070,7 @@
       updateRoomUI();
       updateBadgesAndStats();
       renderDashboard();
-      showToast(`Switched to Class Room: ${currentRoomCode}`);
+      showToast(`Switched to Class: ${currentRoomCode}`);
     }
 
     function toggleShareModal(show) {
@@ -998,6 +1092,26 @@
       } else {
         modal.classList.add('hidden');
       }
+    }
+
+    function openHandbookModal() {
+      const modal = document.getElementById('handbookModal');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeHandbookModal() {
+      const modal = document.getElementById('handbookModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function printHandbookPDF() {
+      const handbookBody = document.getElementById('handbookPrintBody');
+      const printArea = document.getElementById('printArea');
+      if (handbookBody && printArea) {
+        printArea.innerHTML = handbookBody.innerHTML;
+      }
+      window.print();
     }
 
     function copyShareUrl(inputId, successMsg) {
@@ -1035,24 +1149,21 @@
       const partnerContainer = document.getElementById('partnerContainer');
       const groupCapBadge = document.getElementById('groupCapBadge');
       const student2Name = document.getElementById('student2Name');
-      const collabPlan = document.getElementById('collabPlan');
 
       input.value = mode;
       if (mode === 'Pair') {
-        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
-        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
         partnerContainer.classList.remove('hidden');
         student2Name.required = true;
-        collabPlan.required = true;
-        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
         groupCapBadge.innerHTML = '<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)';
       } else {
-        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
-        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
         partnerContainer.classList.add('hidden');
         student2Name.required = false;
-        collabPlan.required = false;
-        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         groupCapBadge.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)';
       }
       if (window.lucide) lucide.createIcons();
@@ -1069,11 +1180,12 @@
         title: titleEl.value || '',
         language: document.getElementById(`idea${slot}_language`)?.value || '',
         problem: document.getElementById(`idea${slot}_problem`)?.value || '',
-        ideaSummary: document.getElementById(`idea${slot}_summary`)?.value || '',
         sc1: document.getElementById(`idea${slot}_sc1`)?.value || '',
         sc2: document.getElementById(`idea${slot}_sc2`)?.value || '',
         sc3: document.getElementById(`idea${slot}_sc3`)?.value || '',
         sc4: document.getElementById(`idea${slot}_sc4`)?.value || '',
+        sc5: document.getElementById(`idea${slot}_sc5`)?.value || '',
+        sc6: document.getElementById(`idea${slot}_sc6`)?.value || '',
         criteria: checked
       };
     }
@@ -1081,45 +1193,44 @@
     function buildIdeaCardHTML(slot, draft = null) {
       const isSecond = slot === 2;
       const badgeColor = isSecond
-        ? 'bg-purple-100 text-purple-800 border-purple-200'
-        : 'bg-indigo-100 text-indigo-800 border-indigo-200';
-      const headerBg = isSecond ? 'bg-purple-50/60' : 'bg-indigo-50/60';
+        ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
       const checkedSet = new Set(draft?.criteria || ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output']);
 
       const criteriaHTML = TECHNICAL_CRITERIA.map(c => `
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 transition cursor-pointer select-none">
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-cyan-500/40 transition cursor-pointer select-none">
           <input
             type="checkbox"
             id="idea${slot}_${c.id}"
             value="${c.id}"
             ${checkedSet.has(c.id) ? 'checked' : ''}
-            class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer"
+            class="mt-0.5 w-4 h-4 accent-cyan-400 rounded cursor-pointer"
           />
           <div class="text-xs leading-snug">
-            <span class="font-bold text-slate-800 block">${escapeHTML(c.label)}</span>
-            <span class="text-slate-500 text-[11px]">${escapeHTML(c.desc)}</span>
+            <span class="font-bold text-slate-200 block">${escapeHTML(c.label)}</span>
+            <span class="text-slate-400 text-[11px]">${escapeHTML(c.desc)}</span>
           </div>
         </label>
       `).join('');
 
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl shadow-black/20">
           <!-- Card Header -->
-          <div class="px-6 py-4 ${headerBg} border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${badgeColor}">
-                ${isSecond ? 'Idea #2 (Optional Backup)' : 'Idea #1 (Required)'}
+              <span class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider border ${badgeColor}">
+                ${isSecond ? 'IDEA 02 &bull; BACKUP' : 'IDEA 01 &bull; REQUIRED'}
               </span>
-              <h3 class="text-base font-bold text-slate-900">
-                ${isSecond ? 'Alternative Project Concept' : 'Primary Project Concept'}
+              <h3 class="text-base font-extrabold text-white">
+                ${isSecond ? 'Alternative Project Concept' : 'Project Concept'}
               </h3>
             </div>
             ${isSecond ? `
-              <button type="button" onclick="toggleSecondIdea(false)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
+              <button type="button" onclick="toggleSecondIdea(false)" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove 2nd Idea
               </button>
             ` : `
-              <span class="text-xs font-semibold text-slate-500">Min 4 Success Criteria Required</span>
+              <span class="text-xs font-mono text-slate-400">Min 4 Success Criteria</span>
             `}
           </div>
 
@@ -1127,7 +1238,7 @@
             <!-- Title & Language -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div class="md:col-span-7">
-                <label for="idea${slot}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label for="idea${slot}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                   Project Title *
                 </label>
                 <input
@@ -1136,110 +1247,113 @@
                   required
                   value="${escapeHTML(draft?.title || '')}"
                   placeholder="e.g., Campus Energy & Transit Tracker"
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
                 />
               </div>
               <div class="md:col-span-5">
-                <label for="idea${slot}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                  Programming Language / Environment *
+                <label for="idea${slot}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Programming Language *
                 </label>
                 <input
                   type="text"
                   id="idea${slot}_language"
                   required
                   value="${escapeHTML(draft?.language || '')}"
-                  placeholder="e.g., Python, JavaScript, Snap!, App Inventor"
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="e.g., Python, JavaScript, Snap!"
+                  class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
                 />
               </div>
             </div>
 
-            <!-- Problem & Core Idea -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="idea${slot}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                  1. Problem or Purpose *
-                </label>
-                <textarea
-                  id="idea${slot}_problem"
-                  rows="3"
-                  required
-                  placeholder="What real-world problem, creative expression, or user need does this program address?"
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >${escapeHTML(draft?.problem || '')}</textarea>
-              </div>
-              <div>
-                <label for="idea${slot}_summary" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                  2. Core Program Idea &amp; Functionality *
-                </label>
-                <textarea
-                  id="idea${slot}_summary"
-                  rows="3"
-                  required
-                  placeholder="How does the user interact with your program, and what happens from start to finish?"
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >${escapeHTML(draft?.ideaSummary || '')}</textarea>
-              </div>
+            <!-- 1. Problem or Purpose -->
+            <div>
+              <label for="idea${slot}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                1. Problem or Purpose *
+              </label>
+              <textarea
+                id="idea${slot}_problem"
+                rows="2"
+                required
+                placeholder="What problem does your program solve or what interest does it explore?"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+              >${escapeHTML(draft?.problem || '')}</textarea>
             </div>
 
-            <!-- 4 Required Student Success Criteria -->
-            <div class="bg-indigo-50/50 p-4 sm:p-5 rounded-xl border border-indigo-200/80 space-y-3">
+            <!-- 6 Student Success Criteria (At Least 4 Required) -->
+            <div class="bg-slate-950 p-4 sm:p-5 rounded-xl border border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
-                  <i data-lucide="target" class="w-4 h-4 text-indigo-600"></i>
-                  3. Project Success Criteria (At Least 4 Required) *
+                <label class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                  <i data-lucide="target" class="w-4 h-4"></i>
+                  2. Success Criteria (6 Slots &bull; At Least 4 Required) *
                 </label>
-                <span class="text-[11px] font-semibold text-indigo-700 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">
-                  4 Measurable Outcomes
+                <span class="text-[11px] font-mono font-bold text-slate-400 bg-slate-900 px-2.5 py-0.5 rounded-full border border-slate-800">
+                  Min 4 &bull; Max 6 Goals
                 </span>
               </div>
-              <p class="text-xs text-slate-600">
-                Define <strong>4 specific, testable criteria</strong> that prove your completed program works as intended.
-              </p>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label for="idea${slot}_sc1" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #1 *</label>
+                  <label for="idea${slot}_sc1" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #1 (Required) *</label>
                   <input
                     type="text"
                     id="idea${slot}_sc1"
                     required
                     value="${escapeHTML(draft?.sc1 || '')}"
-                    placeholder="e.g., User can input custom items and view immediate visual updates..."
-                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="e.g., User can enter items and see immediate updates..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
                 <div>
-                  <label for="idea${slot}_sc2" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #2 *</label>
+                  <label for="idea${slot}_sc2" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #2 (Required) *</label>
                   <input
                     type="text"
                     id="idea${slot}_sc2"
                     required
                     value="${escapeHTML(draft?.sc2 || '')}"
-                    placeholder="e.g., A list stores at least 10 records and updates dynamically..."
-                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="e.g., A list stores at least 10 items dynamically..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
                 <div>
-                  <label for="idea${slot}_sc3" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #3 *</label>
+                  <label for="idea${slot}_sc3" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #3 (Required) *</label>
                   <input
                     type="text"
                     id="idea${slot}_sc3"
                     required
                     value="${escapeHTML(draft?.sc3 || '')}"
-                    placeholder="e.g., Custom procedure with parameter filters/calculates results accurately..."
-                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="e.g., Custom procedure filters/calculates results..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
                 <div>
-                  <label for="idea${slot}_sc4" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #4 *</label>
+                  <label for="idea${slot}_sc4" class="block text-[11px] font-bold text-slate-300 mb-1">Criterion #4 (Required) *</label>
                   <input
                     type="text"
                     id="idea${slot}_sc4"
                     required
                     value="${escapeHTML(draft?.sc4 || '')}"
-                    placeholder="e.g., Edge cases (empty input or zero matches) display a helpful message..."
-                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="e.g., Handles empty/invalid inputs cleanly..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div>
+                  <label for="idea${slot}_sc5" class="block text-[11px] font-bold text-slate-400 mb-1">Criterion #5 (Optional)</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc5"
+                    value="${escapeHTML(draft?.sc5 || '')}"
+                    placeholder="Optional 5th measurable criterion..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div>
+                  <label for="idea${slot}_sc6" class="block text-[11px] font-bold text-slate-400 mb-1">Criterion #6 (Optional)</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc6"
+                    value="${escapeHTML(draft?.sc6 || '')}"
+                    placeholder="Optional 6th measurable criterion..."
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
               </div>
@@ -1248,11 +1362,11 @@
             <!-- 6 College Board Technical Checkpoints -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                  <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
-                  4. College Board Create PT Technical Checkpoints
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i>
+                  3. AP CSP Technical Checkpoints
                 </label>
-                <span class="text-[11px] text-slate-500">Check all planned components</span>
+                <span class="text-[11px] text-slate-400">Check planned requirements</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 ${criteriaHTML}
@@ -1279,10 +1393,10 @@
         if (hasSecondIdea) {
           controlBox.innerHTML = `
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700">Active Ideas: <span class="text-purple-700">2 of 2 (Max)</span></span>
-              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[11px]">Max Reached</span>
+              <span class="font-bold text-slate-300">Active Ideas: <span class="text-purple-300">2 of 2 (Max)</span></span>
+              <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono font-bold text-[11px]">MAX</span>
             </div>
-            <button type="button" onclick="toggleSecondIdea(false)" class="w-full py-2 px-3.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <button type="button" onclick="toggleSecondIdea(false)" class="w-full py-2 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="minus-circle" class="w-4 h-4"></i>
               <span>Remove Optional 2nd Idea</span>
             </button>
@@ -1290,10 +1404,10 @@
         } else {
           controlBox.innerHTML = `
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700">Active Ideas: <span class="text-indigo-600">1 of 2</span></span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Min 1 Met</span>
+              <span class="font-bold text-slate-300">Active Ideas: <span class="text-cyan-400">1 of 2</span></span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[11px]">READY</span>
             </div>
-            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>+ Add Optional 2nd Idea (Max 2)</span>
             </button>
@@ -1321,22 +1435,24 @@
       const workMode = document.getElementById('workModeInput').value;
       const student1Name = document.getElementById('student1Name').value.trim();
       const student2Name = workMode === 'Pair' ? document.getElementById('student2Name').value.trim() : '';
-      const collabPlan = workMode === 'Pair' ? document.getElementById('collabPlan').value.trim() : '';
 
       const collectIdea = (slot) => {
         const d = captureCurrentIdeaDraft(slot);
+        const criteriaEntries = [
+          d.sc1.trim(),
+          d.sc2.trim(),
+          d.sc3.trim(),
+          d.sc4.trim(),
+          d.sc5.trim(),
+          d.sc6.trim()
+        ].filter(Boolean);
+
         return {
           slot,
           title: d.title.trim(),
           language: d.language.trim(),
           problem: d.problem.trim(),
-          ideaSummary: d.ideaSummary.trim(),
-          successCriteriaList: [
-            d.sc1.trim(),
-            d.sc2.trim(),
-            d.sc3.trim(),
-            d.sc4.trim()
-          ],
+          successCriteriaList: criteriaEntries,
           criteria: d.criteria,
           status: 'PENDING'
         };
@@ -1359,7 +1475,6 @@
         workMode,
         student1Name,
         student2Name,
-        collabPlan,
         teacherFeedback: '',
         ideas
       };
@@ -1367,7 +1482,6 @@
       submissions.unshift(newSubmission);
       saveSubmissions();
 
-      // Reset form cleanly
       document.getElementById('proposalForm').reset();
       setWorkMode('Solo');
       hasSecondIdea = false;
@@ -1420,9 +1534,9 @@
         const btn = document.getElementById(`filter_${key}`);
         if (!btn) return;
         if (key === filter) {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition cursor-pointer';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
         }
       });
       renderDashboard();
@@ -1433,7 +1547,6 @@
       if (!sub) return;
 
       if (decision === 'APPROVED') {
-        // Approve selected idea and automatically reject any other idea in the pair
         sub.ideas.forEach(idea => {
           idea.status = idea.slot === slot ? 'APPROVED' : 'REJECTED';
         });
@@ -1476,16 +1589,16 @@
 
     function renderIdeaStatusBadge(status) {
       if (status === 'APPROVED') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1">
           <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> APPROVED
         </span>`;
       }
       if (status === 'REJECTED') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200 inline-flex items-center gap-1">
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-500/30 inline-flex items-center gap-1">
           <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> NOT SELECTED / REJECTED
         </span>`;
       }
-      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
         <i data-lucide="clock" class="w-3.5 h-3.5"></i> PENDING REVIEW
       </span>`;
     }
@@ -1507,7 +1620,7 @@
           sub.student2Name,
           sub.workMode,
           sub.teacherFeedback,
-          ...sub.ideas.flatMap(i => [i.title, i.language, i.problem, i.ideaSummary, ...(i.successCriteriaList || [])])
+          ...sub.ideas.flatMap(i => [i.title, i.language, i.problem, ...(i.successCriteriaList || [])])
         ].join(' ').toLowerCase();
 
         return haystack.includes(query);
@@ -1515,13 +1628,13 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
               <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-800">No Matching Student Proposals</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
-              No submissions match your active filter in Room <strong>${escapeHTML(currentRoomCode)}</strong>. Try switching filters or importing student <code class="font-mono">.json</code> files.
+            <h3 class="text-base font-bold text-white">No Matching Student Proposals</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              No submissions match your active filter in Room <strong class="text-cyan-400">${escapeHTML(currentRoomCode)}</strong>.
             </p>
           </div>
         `;
@@ -1538,58 +1651,56 @@
 
         const ideasHTML = sub.ideas.map(idea => {
           const borderStyle = idea.status === 'APPROVED'
-            ? 'border-emerald-300 bg-emerald-50/25'
+            ? 'border-emerald-500/50 bg-emerald-500/5'
             : idea.status === 'REJECTED'
-              ? 'border-rose-200 bg-rose-50/20 opacity-85'
-              : 'border-slate-200 bg-slate-50/50';
+              ? 'border-rose-500/30 bg-rose-500/5 opacity-80'
+              : 'border-slate-800 bg-slate-950';
 
           const scItems = (idea.successCriteriaList || []).map((sc, idx) => `
-            <li class="flex items-start gap-2 text-xs text-slate-700">
-              <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <li class="flex items-start gap-2 text-xs text-slate-300">
+              <span class="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-300 font-mono font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
               <span>${escapeHTML(sc)}</span>
             </li>
           `).join('');
 
           return `
-            <div class="rounded-xl border-2 ${borderStyle} p-4 flex flex-col justify-between space-y-4">
+            <div class="rounded-xl border ${borderStyle} p-4 flex flex-col justify-between space-y-4">
               <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800">
+                  <span class="px-2.5 py-0.5 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-cyan-300 border border-slate-700">
                     Idea #${idea.slot} &bull; ${escapeHTML(idea.language)}
                   </span>
                   ${renderIdeaStatusBadge(idea.status)}
                 </div>
 
                 <div>
-                  <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(idea.title)}</h4>
-                  <p class="text-xs text-slate-600 mt-1"><strong>Problem:</strong> ${escapeHTML(idea.problem)}</p>
-                  <p class="text-xs text-slate-600 mt-1"><strong>Solution:</strong> ${escapeHTML(idea.ideaSummary)}</p>
+                  <h4 class="text-base font-extrabold text-white">${escapeHTML(idea.title)}</h4>
+                  <p class="text-xs text-slate-400 mt-1"><strong class="text-slate-200">Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
                 </div>
 
-                <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
                     Student Success Criteria (${(idea.successCriteriaList || []).length})
                   </p>
-                  <ul class="space-y-1">
+                  <ul class="space-y-1.5">
                     ${scItems}
                   </ul>
                 </div>
 
-                <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                  <span>AP Technical Checkpoints: <strong class="text-slate-800">${(idea.criteria || []).length} / 6 Checked</strong></span>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                  <span>AP Technical Checkpoints: <strong class="text-slate-200">${(idea.criteria || []).length} / 6 Checked</strong></span>
                 </div>
               </div>
 
-              <!-- Decision Action Buttons -->
-              <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve Idea #${idea.slot}
                 </button>
-                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 inline-flex items-center justify-center gap-1 transition cursor-pointer">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i> Reject
                 </button>
                 ${idea.status !== 'PENDING' ? `
-                  <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+                  <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
                     Reset
                   </button>
                 ` : ''}
@@ -1599,48 +1710,42 @@
         }).join('');
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <!-- Team Header -->
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <article class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl shadow-black/20">
+            <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${teamTitle}</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sub.workMode === 'Pair' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">${teamTitle}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sub.workMode === 'Pair' ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' : 'bg-slate-800 text-slate-300'}">
                     ${escapeHTML(sub.workMode)} (${sub.workMode === 'Pair' ? '2/2' : '1/2'})
                   </span>
-                  <span class="text-xs text-slate-500">&bull; Submitted ${escapeHTML(sub.submittedAt)}</span>
+                  <span class="text-xs text-slate-400">&bull; Submitted ${escapeHTML(sub.submittedAt)}</span>
                 </div>
-                ${sub.collabPlan ? `
-                  <p class="text-xs text-indigo-700"><strong>Pair Plan:</strong> ${escapeHTML(sub.collabPlan)}</p>
-                ` : ''}
               </div>
 
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 inline-flex items-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Full Rubric / Print
+                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Sheet
                 </button>
-                <button type="button" onclick="deleteSubmission('${sub.id}')" title="Delete Proposal" class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer">
+                <button type="button" onclick="deleteSubmission('${sub.id}')" title="Delete Proposal" class="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition cursor-pointer">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <!-- Ideas Grid -->
             <div class="p-6 space-y-5">
               <div class="grid ${ideasGridCols} gap-5">
                 ${ideasHTML}
               </div>
 
-              <!-- Teacher Feedback Input -->
-              <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 space-y-1.5">
-                <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-900">
+              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1.5">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   Teacher Feedback &amp; Scope Guidance
                 </label>
                 <textarea
                   rows="2"
                   onchange="updateTeacherFeedback('${sub.id}', this.value)"
                   placeholder="Enter approval notes, scope adjustments, or revision feedback for ${teamTitle}..."
-                  class="w-full px-3.5 py-2 bg-white border border-amber-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                 >${escapeHTML(sub.teacherFeedback || '')}</textarea>
               </div>
             </div>
@@ -1680,9 +1785,8 @@
             </div>
             <p class="text-xs"><strong>Language / Environment:</strong> ${escapeHTML(idea.language)}</p>
             <p class="text-xs"><strong>Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
-            <p class="text-xs"><strong>Core Functionality:</strong> ${escapeHTML(idea.ideaSummary)}</p>
             <div class="space-y-1">
-              <p class="text-xs font-bold uppercase text-indigo-800">Student Success Criteria (4 Required):</p>
+              <p class="text-xs font-bold uppercase text-indigo-800">Student Success Criteria (${(idea.successCriteriaList || []).length} Provided):</p>
               <ul class="list-disc pl-5 space-y-1">${scList}</ul>
             </div>
             <div class="space-y-1">
@@ -1698,10 +1802,9 @@
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">AP CSP Create Performance Task Proposal</p>
             <h2 class="text-xl font-extrabold text-slate-900">${teamTitle}</h2>
-            <p class="text-xs text-slate-500">Room: ${escapeHTML(currentRoomCode)} &bull; Mode: ${escapeHTML(sub.workMode)} &bull; Submitted: ${escapeHTML(sub.submittedAt)}</p>
+            <p class="text-xs text-slate-500">Class: ${escapeHTML(currentRoomCode)} &bull; Mode: ${escapeHTML(sub.workMode)} &bull; First Draft: 29 Jan 2027 &bull; Final: 1 March 2027</p>
           </div>
         </div>
-        ${sub.collabPlan ? `<p class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Collaboration Plan:</strong> ${escapeHTML(sub.collabPlan)}</p>` : ''}
         <div class="space-y-4">${ideasDetailHTML}</div>
         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
           <strong>Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback || 'No feedback notes recorded yet.')}
@@ -1779,10 +1882,11 @@
 
     function exportToCSV() {
       const headers = [
-        'Room', 'Submitted At', 'Work Mode', 'Student 1',
+        'Class', 'Submitted At', 'Work Mode', 'Student 1',
         'Student 2', 'Idea Slot', 'Status', 'Project Title',
-        'Language', 'Problem', 'Solution', 'Success Criterion 1', 'Success Criterion 2',
-        'Success Criterion 3', 'Success Criterion 4', 'AP Technical Criteria Count', 'Teacher Feedback'
+        'Language', 'Problem / Purpose', 'Success Criterion 1', 'Success Criterion 2',
+        'Success Criterion 3', 'Success Criterion 4', 'Success Criterion 5', 'Success Criterion 6',
+        'AP Technical Criteria Count', 'Teacher Feedback'
       ];
 
       const rows = [headers.join(',')];
@@ -1800,11 +1904,12 @@
             idea.title,
             idea.language,
             idea.problem,
-            idea.ideaSummary,
             sc[0] || '',
             sc[1] || '',
             sc[2] || '',
             sc[3] || '',
+            sc[4] || '',
+            sc[5] || '',
             `${(idea.criteria || []).length}/6`,
             sub.teacherFeedback || ''
           ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
