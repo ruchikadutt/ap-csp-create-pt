@@ -884,4 +884,979 @@
       } catch (err) {
         console.error('Failed to read localStorage:', err);
       }
-      // Seed default sample submissions for CSP-2026 on
+      // Seed default sample submissions for CSP-2026 on first load so teacher can preview workflow
+      if (room === 'CSP-2026') {
+        submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
+        saveSubmissions();
+      } else {
+        submissions = [];
+      }
+    }
+
+    function saveSubmissions() {
+      try {
+        localStorage.setItem(getStorageKey(currentRoomCode), JSON.stringify(submissions));
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+      }
+      updateBadgesAndStats();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. VIDEO EMBED FALLBACK & DRAWER TOGGLE
+    // -------------------------------------------------------------------------
+    function handleVideoEmbedError() {
+      const mainCard = document.getElementById('mainVideoCard');
+      const modalAspect = document.getElementById('modalVideoAspect');
+      if (mainCard) mainCard.classList.add('hidden');
+      if (modalAspect) modalAspect.classList.add('hidden');
+    }
+
+    function toggleVideoDrawer() {
+      const wrapper = document.getElementById('videoEmbedWrapper');
+      const text = document.getElementById('toggleVideoText');
+      const icon = document.getElementById('toggleVideoIcon');
+      if (!wrapper) return;
+      const isHidden = wrapper.classList.toggle('hidden');
+      if (text) text.textContent = isHidden ? 'Show Video' : 'Hide Video';
+      if (icon) {
+        icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. NAVIGATION, MODALS & ROOM URL MANAGEMENT
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      const submitView = document.getElementById('submitView');
+      const dashboardView = document.getElementById('dashboardView');
+      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
+      const tabDashboardBtn = document.getElementById('tabDashboardBtn');
+
+      if (tabName === 'dashboard') {
+        submitView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
+        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        renderDashboard();
+      } else {
+        dashboardView.classList.add('hidden');
+        submitView.classList.remove('hidden');
+        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
+        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+    }
+
+    function updateRoomUI() {
+      const activeRoomBadge = document.getElementById('activeRoomBadge');
+      const bannerRoomCode = document.getElementById('bannerRoomCode');
+      const roomCodeInput = document.getElementById('roomCodeInput');
+      if (activeRoomBadge) activeRoomBadge.textContent = currentRoomCode;
+      if (bannerRoomCode) bannerRoomCode.textContent = currentRoomCode;
+      if (roomCodeInput) roomCodeInput.value = currentRoomCode;
+
+      const baseUrl = window.location.href.split('?')[0];
+      const studentInput = document.getElementById('shareStudentUrlInput');
+      const teacherInput = document.getElementById('shareTeacherUrlInput');
+      if (studentInput) studentInput.value = `${baseUrl}?room=${encodeURIComponent(currentRoomCode)}&view=student`;
+      if (teacherInput) teacherInput.value = `${baseUrl}?room=${encodeURIComponent(currentRoomCode)}&view=teacher`;
+    }
+
+    function applyRoomCodeFromInput() {
+      const input = document.getElementById('roomCodeInput');
+      if (!input) return;
+      const cleaned = input.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+      if (!cleaned) {
+        showToast('Please enter a valid room code (letters/numbers).');
+        return;
+      }
+      currentRoomCode = cleaned;
+      loadSubmissionsForRoom(currentRoomCode);
+      updateRoomUI();
+      updateBadgesAndStats();
+      renderDashboard();
+      showToast(`Switched to Class Room: ${currentRoomCode}`);
+    }
+
+    function toggleShareModal(show) {
+      const modal = document.getElementById('shareModal');
+      if (!modal) return;
+      if (show) {
+        updateRoomUI();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function toggleGuidelinesModal(show) {
+      const modal = document.getElementById('guidelinesModal');
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function copyShareUrl(inputId, successMsg) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Press Ctrl+C / Cmd+C to copy the highlighted link.');
+      }
+    }
+
+    function openConfirmModal(title, body, onAccept) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalBody').textContent = body;
+      pendingConfirmCallback = onAccept;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. STUDENT FORM INTERACTIVITY (SOLO/PAIR, 1–2 IDEAS, 4 SUCCESS CRITERIA)
+    // -------------------------------------------------------------------------
+    function setWorkMode(mode) {
+      const input = document.getElementById('workModeInput');
+      const soloBtn = document.getElementById('modeSoloBtn');
+      const pairBtn = document.getElementById('modePairBtn');
+      const partnerContainer = document.getElementById('partnerContainer');
+      const groupCapBadge = document.getElementById('groupCapBadge');
+      const student2Name = document.getElementById('student2Name');
+      const collabPlan = document.getElementById('collabPlan');
+
+      input.value = mode;
+      if (mode === 'Pair') {
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        partnerContainer.classList.remove('hidden');
+        student2Name.required = true;
+        collabPlan.required = true;
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        groupCapBadge.innerHTML = '<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)';
+      } else {
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        partnerContainer.classList.add('hidden');
+        student2Name.required = false;
+        collabPlan.required = false;
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        groupCapBadge.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function captureCurrentIdeaDraft(slot) {
+      const titleEl = document.getElementById(`idea${slot}_title`);
+      if (!titleEl) return null;
+      const checked = TECHNICAL_CRITERIA
+        .filter(c => document.getElementById(`idea${slot}_${c.id}`)?.checked)
+        .map(c => c.id);
+
+      return {
+        title: titleEl.value || '',
+        language: document.getElementById(`idea${slot}_language`)?.value || '',
+        problem: document.getElementById(`idea${slot}_problem`)?.value || '',
+        ideaSummary: document.getElementById(`idea${slot}_summary`)?.value || '',
+        sc1: document.getElementById(`idea${slot}_sc1`)?.value || '',
+        sc2: document.getElementById(`idea${slot}_sc2`)?.value || '',
+        sc3: document.getElementById(`idea${slot}_sc3`)?.value || '',
+        sc4: document.getElementById(`idea${slot}_sc4`)?.value || '',
+        criteria: checked
+      };
+    }
+
+    function buildIdeaCardHTML(slot, draft = null) {
+      const isSecond = slot === 2;
+      const badgeColor = isSecond
+        ? 'bg-purple-100 text-purple-800 border-purple-200'
+        : 'bg-indigo-100 text-indigo-800 border-indigo-200';
+      const headerBg = isSecond ? 'bg-purple-50/60' : 'bg-indigo-50/60';
+      const checkedSet = new Set(draft?.criteria || ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output']);
+
+      const criteriaHTML = TECHNICAL_CRITERIA.map(c => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 transition cursor-pointer select-none">
+          <input
+            type="checkbox"
+            id="idea${slot}_${c.id}"
+            value="${c.id}"
+            ${checkedSet.has(c.id) ? 'checked' : ''}
+            class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer"
+          />
+          <div class="text-xs leading-snug">
+            <span class="font-bold text-slate-800 block">${escapeHTML(c.label)}</span>
+            <span class="text-slate-500 text-[11px]">${escapeHTML(c.desc)}</span>
+          </div>
+        </label>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Card Header -->
+          <div class="px-6 py-4 ${headerBg} border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${badgeColor}">
+                ${isSecond ? 'Idea #2 (Optional Backup)' : 'Idea #1 (Required)'}
+              </span>
+              <h3 class="text-base font-bold text-slate-900">
+                ${isSecond ? 'Alternative Project Concept' : 'Primary Project Concept'}
+              </h3>
+            </div>
+            ${isSecond ? `
+              <button type="button" onclick="toggleSecondIdea(false)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove 2nd Idea
+              </button>
+            ` : `
+              <span class="text-xs font-semibold text-slate-500">Min 4 Success Criteria Required</span>
+            `}
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Title & Language -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-7">
+                <label for="idea${slot}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Project Title *
+                </label>
+                <input
+                  type="text"
+                  id="idea${slot}_title"
+                  required
+                  value="${escapeHTML(draft?.title || '')}"
+                  placeholder="e.g., Campus Energy & Transit Tracker"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div class="md:col-span-5">
+                <label for="idea${slot}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Programming Language / Environment *
+                </label>
+                <input
+                  type="text"
+                  id="idea${slot}_language"
+                  required
+                  value="${escapeHTML(draft?.language || '')}"
+                  placeholder="e.g., Python, JavaScript, Snap!, App Inventor"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Problem & Core Idea -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="idea${slot}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  1. Problem or Purpose *
+                </label>
+                <textarea
+                  id="idea${slot}_problem"
+                  rows="3"
+                  required
+                  placeholder="What real-world problem, creative expression, or user need does this program address?"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >${escapeHTML(draft?.problem || '')}</textarea>
+              </div>
+              <div>
+                <label for="idea${slot}_summary" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  2. Core Program Idea &amp; Functionality *
+                </label>
+                <textarea
+                  id="idea${slot}_summary"
+                  rows="3"
+                  required
+                  placeholder="How does the user interact with your program, and what happens from start to finish?"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >${escapeHTML(draft?.ideaSummary || '')}</textarea>
+              </div>
+            </div>
+
+            <!-- 4 Required Student Success Criteria -->
+            <div class="bg-indigo-50/50 p-4 sm:p-5 rounded-xl border border-indigo-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                  <i data-lucide="target" class="w-4 h-4 text-indigo-600"></i>
+                  3. Project Success Criteria (At Least 4 Required) *
+                </label>
+                <span class="text-[11px] font-semibold text-indigo-700 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">
+                  4 Measurable Outcomes
+                </span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Define <strong>4 specific, testable criteria</strong> that prove your completed program works as intended.
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label for="idea${slot}_sc1" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #1 *</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc1"
+                    required
+                    value="${escapeHTML(draft?.sc1 || '')}"
+                    placeholder="e.g., User can input custom items and view immediate visual updates..."
+                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="idea${slot}_sc2" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #2 *</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc2"
+                    required
+                    value="${escapeHTML(draft?.sc2 || '')}"
+                    placeholder="e.g., A list stores at least 10 records and updates dynamically..."
+                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="idea${slot}_sc3" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #3 *</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc3"
+                    required
+                    value="${escapeHTML(draft?.sc3 || '')}"
+                    placeholder="e.g., Custom procedure with parameter filters/calculates results accurately..."
+                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="idea${slot}_sc4" class="block text-[11px] font-bold text-slate-700 mb-1">Success Criterion #4 *</label>
+                  <input
+                    type="text"
+                    id="idea${slot}_sc4"
+                    required
+                    value="${escapeHTML(draft?.sc4 || '')}"
+                    placeholder="e.g., Edge cases (empty input or zero matches) display a helpful message..."
+                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 6 College Board Technical Checkpoints -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+                  4. College Board Create PT Technical Checkpoints
+                </label>
+                <span class="text-[11px] text-slate-500">Check all planned components</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${criteriaHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIdeaFormCards() {
+      const draft1 = captureCurrentIdeaDraft(1);
+      const draft2 = hasSecondIdea ? captureCurrentIdeaDraft(2) : null;
+
+      const grid = document.getElementById('ideasFormGrid');
+      const controlBox = document.getElementById('ideaCountControlBox');
+      const submitBtnText = document.getElementById('submitBtnText');
+
+      if (grid) {
+        grid.innerHTML = buildIdeaCardHTML(1, draft1) + (hasSecondIdea ? buildIdeaCardHTML(2, draft2) : '');
+      }
+
+      if (controlBox) {
+        if (hasSecondIdea) {
+          controlBox.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Active Ideas: <span class="text-purple-700">2 of 2 (Max)</span></span>
+              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[11px]">Max Reached</span>
+            </div>
+            <button type="button" onclick="toggleSecondIdea(false)" class="w-full py-2 px-3.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i>
+              <span>Remove Optional 2nd Idea</span>
+            </button>
+          `;
+        } else {
+          controlBox.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Active Ideas: <span class="text-indigo-600">1 of 2</span></span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Min 1 Met</span>
+            </div>
+            <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ Add Optional 2nd Idea (Max 2)</span>
+            </button>
+          `;
+        }
+      }
+
+      if (submitBtnText) {
+        submitBtnText.textContent = hasSecondIdea
+          ? 'Submit 2 Proposals for Review'
+          : 'Submit 1 Proposal for Review';
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSecondIdea(enable) {
+      hasSecondIdea = Boolean(enable);
+      renderIdeaFormCards();
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const workMode = document.getElementById('workModeInput').value;
+      const student1Name = document.getElementById('student1Name').value.trim();
+      const student2Name = workMode === 'Pair' ? document.getElementById('student2Name').value.trim() : '';
+      const collabPlan = workMode === 'Pair' ? document.getElementById('collabPlan').value.trim() : '';
+
+      const collectIdea = (slot) => {
+        const d = captureCurrentIdeaDraft(slot);
+        return {
+          slot,
+          title: d.title.trim(),
+          language: d.language.trim(),
+          problem: d.problem.trim(),
+          ideaSummary: d.ideaSummary.trim(),
+          successCriteriaList: [
+            d.sc1.trim(),
+            d.sc2.trim(),
+            d.sc3.trim(),
+            d.sc4.trim()
+          ],
+          criteria: d.criteria,
+          status: 'PENDING'
+        };
+      };
+
+      const ideas = [collectIdea(1)];
+      if (hasSecondIdea) {
+        ideas.push(collectIdea(2));
+      }
+
+      const now = new Date();
+      const formattedTime = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+        ', ' +
+        now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+      const newSubmission = {
+        id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        createdAtMs: Date.now(),
+        submittedAt: formattedTime,
+        workMode,
+        student1Name,
+        student2Name,
+        collabPlan,
+        teacherFeedback: '',
+        ideas
+      };
+
+      submissions.unshift(newSubmission);
+      saveSubmissions();
+
+      // Reset form cleanly
+      document.getElementById('proposalForm').reset();
+      setWorkMode('Solo');
+      hasSecondIdea = false;
+      renderIdeaFormCards();
+
+      showToast(`Proposal submitted for ${student1Name}${student2Name ? ' & ' + student2Name : ''}!`);
+      switchTab('dashboard');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. TEACHER REVIEW DASHBOARD, APPROVAL LOGIC & DETAIL MODAL
+    // -------------------------------------------------------------------------
+    function getTeamOverallStatus(sub) {
+      const hasApproved = sub.ideas.some(i => i.status === 'APPROVED');
+      if (hasApproved) return 'APPROVED';
+      const allRejected = sub.ideas.length > 0 && sub.ideas.every(i => i.status === 'REJECTED');
+      if (allRejected) return 'REJECTED';
+      return 'PENDING';
+    }
+
+    function updateBadgesAndStats() {
+      const total = submissions.length;
+      let pending = 0;
+      let approved = 0;
+      let rejected = 0;
+
+      submissions.forEach(sub => {
+        const status = getTeamOverallStatus(sub);
+        if (status === 'APPROVED') approved++;
+        else if (status === 'REJECTED') rejected++;
+        else pending++;
+      });
+
+      const navCount = document.getElementById('navSubmissionCount');
+      const statTotal = document.getElementById('statTotalTeams');
+      const statPending = document.getElementById('statPendingCount');
+      const statApproved = document.getElementById('statApprovedCount');
+      const statRejected = document.getElementById('statRejectedCount');
+
+      if (navCount) navCount.textContent = total;
+      if (statTotal) statTotal.textContent = total;
+      if (statPending) statPending.textContent = pending;
+      if (statApproved) statApproved.textContent = approved;
+      if (statRejected) statRejected.textContent = rejected;
+    }
+
+    function setStatusFilter(filter) {
+      activeStatusFilter = filter;
+      ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].forEach(key => {
+        const btn = document.getElementById(`filter_${key}`);
+        if (!btn) return;
+        if (key === filter) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+        }
+      });
+      renderDashboard();
+    }
+
+    function decideIdea(subId, slot, decision) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      if (decision === 'APPROVED') {
+        // Approve selected idea and automatically reject any other idea in the pair
+        sub.ideas.forEach(idea => {
+          idea.status = idea.slot === slot ? 'APPROVED' : 'REJECTED';
+        });
+        showToast(`Approved Idea #${slot} for ${sub.student1Name}!`);
+      } else if (decision === 'REJECTED') {
+        const target = sub.ideas.find(i => i.slot === slot);
+        if (target) target.status = 'REJECTED';
+        showToast(`Marked Idea #${slot} as Rejected / Needs Revision.`);
+      } else {
+        sub.ideas.forEach(i => { i.status = 'PENDING'; });
+        showToast(`Reset decision status to Pending Review.`);
+      }
+
+      saveSubmissions();
+      renderDashboard();
+    }
+
+    function updateTeacherFeedback(subId, value) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      sub.teacherFeedback = value;
+      saveSubmissions();
+    }
+
+    function deleteSubmission(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      openConfirmModal(
+        'Delete Student Proposal?',
+        `Are you sure you want to remove the proposal submitted by ${sub.student1Name}${sub.student2Name ? ' & ' + sub.student2Name : ''}? This cannot be undone.`,
+        () => {
+          submissions = submissions.filter(s => s.id !== subId);
+          saveSubmissions();
+          renderDashboard();
+          closeConfirmModal();
+          showToast('Proposal deleted.');
+        }
+      );
+    }
+
+    function renderIdeaStatusBadge(status) {
+      if (status === 'APPROVED') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> APPROVED
+        </span>`;
+      }
+      if (status === 'REJECTED') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200 inline-flex items-center gap-1">
+          <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> NOT SELECTED / REJECTED
+        </span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+        <i data-lucide="clock" class="w-3.5 h-3.5"></i> PENDING REVIEW
+      </span>`;
+    }
+
+    function renderDashboard() {
+      updateBadgesAndStats();
+      const container = document.getElementById('reviewCardsContainer');
+      if (!container) return;
+
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = submissions.filter(sub => {
+        const overall = getTeamOverallStatus(sub);
+        if (activeStatusFilter !== 'ALL' && overall !== activeStatusFilter) return false;
+        if (!query) return true;
+
+        const haystack = [
+          sub.student1Name,
+          sub.student2Name,
+          sub.workMode,
+          sub.teacherFeedback,
+          ...sub.ideas.flatMap(i => [i.title, i.language, i.problem, i.ideaSummary, ...(i.successCriteriaList || [])])
+        ].join(' ').toLowerCase();
+
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">No Matching Student Proposals</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              No submissions match your active filter in Room <strong>${escapeHTML(currentRoomCode)}</strong>. Try switching filters or importing student <code class="font-mono">.json</code> files.
+            </p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(sub => {
+        const teamTitle = sub.workMode === 'Pair' && sub.student2Name
+          ? `${escapeHTML(sub.student1Name)} & ${escapeHTML(sub.student2Name)}`
+          : escapeHTML(sub.student1Name);
+
+        const ideasGridCols = sub.ideas.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1';
+
+        const ideasHTML = sub.ideas.map(idea => {
+          const borderStyle = idea.status === 'APPROVED'
+            ? 'border-emerald-300 bg-emerald-50/25'
+            : idea.status === 'REJECTED'
+              ? 'border-rose-200 bg-rose-50/20 opacity-85'
+              : 'border-slate-200 bg-slate-50/50';
+
+          const scItems = (idea.successCriteriaList || []).map((sc, idx) => `
+            <li class="flex items-start gap-2 text-xs text-slate-700">
+              <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+              <span>${escapeHTML(sc)}</span>
+            </li>
+          `).join('');
+
+          return `
+            <div class="rounded-xl border-2 ${borderStyle} p-4 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800">
+                    Idea #${idea.slot} &bull; ${escapeHTML(idea.language)}
+                  </span>
+                  ${renderIdeaStatusBadge(idea.status)}
+                </div>
+
+                <div>
+                  <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(idea.title)}</h4>
+                  <p class="text-xs text-slate-600 mt-1"><strong>Problem:</strong> ${escapeHTML(idea.problem)}</p>
+                  <p class="text-xs text-slate-600 mt-1"><strong>Solution:</strong> ${escapeHTML(idea.ideaSummary)}</p>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">
+                    Student Success Criteria (${(idea.successCriteriaList || []).length})
+                  </p>
+                  <ul class="space-y-1">
+                    ${scItems}
+                  </ul>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                  <span>AP Technical Checkpoints: <strong class="text-slate-800">${(idea.criteria || []).length} / 6 Checked</strong></span>
+                </div>
+              </div>
+
+              <!-- Decision Action Buttons -->
+              <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve Idea #${idea.slot}
+                </button>
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i> Reject
+                </button>
+                ${idea.status !== 'PENDING' ? `
+                  <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'PENDING')" title="Reset status to Pending" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+                    Reset
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <!-- Team Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${teamTitle}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sub.workMode === 'Pair' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">
+                    ${escapeHTML(sub.workMode)} (${sub.workMode === 'Pair' ? '2/2' : '1/2'})
+                  </span>
+                  <span class="text-xs text-slate-500">&bull; Submitted ${escapeHTML(sub.submittedAt)}</span>
+                </div>
+                ${sub.collabPlan ? `
+                  <p class="text-xs text-indigo-700"><strong>Pair Plan:</strong> ${escapeHTML(sub.collabPlan)}</p>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 inline-flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Full Rubric / Print
+                </button>
+                <button type="button" onclick="deleteSubmission('${sub.id}')" title="Delete Proposal" class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Ideas Grid -->
+            <div class="p-6 space-y-5">
+              <div class="grid ${ideasGridCols} gap-5">
+                ${ideasHTML}
+              </div>
+
+              <!-- Teacher Feedback Input -->
+              <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 space-y-1.5">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                  Teacher Feedback &amp; Scope Guidance
+                </label>
+                <textarea
+                  rows="2"
+                  onchange="updateTeacherFeedback('${sub.id}', this.value)"
+                  placeholder="Enter approval notes, scope adjustments, or revision feedback for ${teamTitle}..."
+                  class="w-full px-3.5 py-2 bg-white border border-amber-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >${escapeHTML(sub.teacherFeedback || '')}</textarea>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetailModal(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      const teamTitle = sub.workMode === 'Pair' && sub.student2Name
+        ? `${escapeHTML(sub.student1Name)} & ${escapeHTML(sub.student2Name)}`
+        : escapeHTML(sub.student1Name);
+
+      const ideasDetailHTML = sub.ideas.map(idea => {
+        const checkedSet = new Set(idea.criteria || []);
+        const scList = (idea.successCriteriaList || []).map((sc, i) => `
+          <li class="text-xs text-slate-700"><strong>Criterion #${i + 1}:</strong> ${escapeHTML(sc)}</li>
+        `).join('');
+
+        const techList = TECHNICAL_CRITERIA.map(c => `
+          <li class="text-xs flex items-center gap-2 ${checkedSet.has(c.id) ? 'text-emerald-800 font-semibold' : 'text-slate-400'}">
+            <span>${checkedSet.has(c.id) ? '&#9745;' : '&#9744;'}</span>
+            <span>${escapeHTML(c.label)}</span>
+          </li>
+        `).join('');
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-300 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h4 class="font-bold text-base text-slate-900">Idea #${idea.slot}: ${escapeHTML(idea.title)}</h4>
+              <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300">${escapeHTML(idea.status)}</span>
+            </div>
+            <p class="text-xs"><strong>Language / Environment:</strong> ${escapeHTML(idea.language)}</p>
+            <p class="text-xs"><strong>Problem / Purpose:</strong> ${escapeHTML(idea.problem)}</p>
+            <p class="text-xs"><strong>Core Functionality:</strong> ${escapeHTML(idea.ideaSummary)}</p>
+            <div class="space-y-1">
+              <p class="text-xs font-bold uppercase text-indigo-800">Student Success Criteria (4 Required):</p>
+              <ul class="list-disc pl-5 space-y-1">${scList}</ul>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs font-bold uppercase text-slate-700">College Board Technical Checkpoints:</p>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1">${techList}</ul>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">AP CSP Create Performance Task Proposal</p>
+            <h2 class="text-xl font-extrabold text-slate-900">${teamTitle}</h2>
+            <p class="text-xs text-slate-500">Room: ${escapeHTML(currentRoomCode)} &bull; Mode: ${escapeHTML(sub.workMode)} &bull; Submitted: ${escapeHTML(sub.submittedAt)}</p>
+          </div>
+        </div>
+        ${sub.collabPlan ? `<p class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Collaboration Plan:</strong> ${escapeHTML(sub.collabPlan)}</p>` : ''}
+        <div class="space-y-4">${ideasDetailHTML}</div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+          <strong>Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback || 'No feedback notes recorded yet.')}
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. JSON EXPORT / MERGE & CSV SPREADSHEET EXPORT
+    // -------------------------------------------------------------------------
+    function exportProposalsJSON() {
+      const payload = {
+        app: 'AP-CSP-Create-PT-Hub',
+        room: currentRoomCode,
+        exportedAt: new Date().toISOString(),
+        submissions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AP_CSP_Proposals_${currentRoomCode}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Proposals exported as .JSON!');
+    }
+
+    function importProposalsJSON(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      let importedCount = 0;
+      let filesProcessed = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.submissions) ? parsed.submissions : []);
+            const existingIds = new Set(submissions.map(s => s.id));
+
+            incoming.forEach(item => {
+              if (item && item.student1Name && Array.isArray(item.ideas)) {
+                if (!existingIds.has(item.id)) {
+                  submissions.unshift(item);
+                  existingIds.add(item.id);
+                  importedCount++;
+                }
+              }
+            });
+          } catch (err) {
+            console.error('Invalid JSON file:', file.name, err);
+          } finally {
+            filesProcessed++;
+            if (filesProcessed === files.length) {
+              saveSubmissions();
+              renderDashboard();
+              showToast(`Merged ${importedCount} new proposal(s) into ${currentRoomCode}!`);
+              event.target.value = '';
+            }
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function exportToCSV() {
+      const headers = [
+        'Room', 'Submitted At', 'Work Mode', 'Student 1',
+        'Student 2', 'Idea Slot', 'Status', 'Project Title',
+        'Language', 'Problem', 'Solution', 'Success Criterion 1', 'Success Criterion 2',
+        'Success Criterion 3', 'Success Criterion 4', 'AP Technical Criteria Count', 'Teacher Feedback'
+      ];
+
+      const rows = [headers.join(',')];
+      submissions.forEach(sub => {
+        sub.ideas.forEach(idea => {
+          const sc = Array.isArray(idea.successCriteriaList) ? idea.successCriteriaList : [];
+          const row = [
+            currentRoomCode,
+            sub.submittedAt,
+            sub.workMode,
+            sub.student1Name,
+            sub.student2Name || '',
+            `Idea #${idea.slot}`,
+            idea.status,
+            idea.title,
+            idea.language,
+            idea.problem,
+            idea.ideaSummary,
+            sc[0] || '',
+            sc[1] || '',
+            sc[2] || '',
+            sc[3] || '',
+            `${(idea.criteria || []).length}/6`,
+            sub.teacherFeedback || ''
+          ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
+          rows.push(row.join(','));
+        });
+      });
+
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AP_CSP_Proposals_${currentRoomCode}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV spreadsheet!');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZATION ON PAGE LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get('room');
+      const urlView = params.get('view');
+
+      if (urlRoom) {
+        const cleaned = urlRoom.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+        if (cleaned) currentRoomCode = cleaned;
+      }
+
+      const acceptBtn = document.getElementById('confirmModalAcceptBtn');
+      if (acceptBtn) {
+        acceptBtn.addEventListener('click', () => {
+          if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+        });
+      }
+
+      loadSubmissionsForRoom(currentRoomCode);
+      updateRoomUI();
+      renderIdeaFormCards();
+      updateBadgesAndStats();
+
+      if (urlView === 'teacher' || urlView === 'dashboard') {
+        switchTab('dashboard');
+      } else {
+        switchTab('submit');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
