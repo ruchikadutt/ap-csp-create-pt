@@ -380,8 +380,8 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="manualCloudSyncNow()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 inline-flex items-center gap-1.5 cursor-pointer transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+          <button type="button" id="syncNowBtn" onclick="manualCloudSyncNow()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i id="syncNowIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
           </button>
           <button type="button" onclick="loadSampleSubmissionsForRoom()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition">
             <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i> Load Sample Teams
@@ -484,7 +484,7 @@
   <!-- ======================================================================= -->
   <!-- TEACHER PASSWORD UNLOCK MODAL                                           -->
   <!-- ======================================================================= -->
-  <div id="teacherPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="teacherPinModal" onclick="if(event.target===this) closeTeacherPinModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -533,7 +533,7 @@
   <!-- ======================================================================= -->
   <!-- SHARE, CLASS ROOM CODE & JSON SYNC MODAL                                -->
   <!-- ======================================================================= -->
-  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="shareModal" onclick="if(event.target===this) toggleShareModal(false)" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
         <div class="flex items-center gap-2.5">
@@ -616,7 +616,7 @@
   <!-- ======================================================================= -->
   <!-- AP CSP OFFICIAL RULES QUICK MODAL                                       -->
   <!-- ======================================================================= -->
-  <div id="guidelinesModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="guidelinesModal" onclick="if(event.target===this) toggleGuidelinesModal(false)" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-extrabold text-white flex items-center gap-2">
@@ -652,7 +652,7 @@
   <!-- ======================================================================= -->
   <!-- OFFICIAL COLLEGE BOARD STUDENT HANDBOOK (PDF PRINTABLE MODAL)         -->
   <!-- ======================================================================= -->
-  <div id="handbookModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="handbookModal" onclick="if(event.target===this) closeHandbookModal()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
       <div class="px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
@@ -723,7 +723,7 @@
   <!-- ======================================================================= -->
   <!-- PRINT / RUBRIC DETAIL MODAL & CONFIRMATION MODAL                        -->
   <!-- ======================================================================= -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="detailModal" onclick="if(event.target===this) closeDetailModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
       <div id="printArea"></div>
       <div class="no-print flex justify-end gap-2 pt-3 border-t border-slate-200">
@@ -737,7 +737,7 @@
     </div>
   </div>
 
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirmModal" onclick="if(event.target===this) closeConfirmModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 id="confirmModalTitle" class="text-base font-extrabold text-white">Confirm Action</h3>
       <p id="confirmModalBody" class="text-xs text-slate-300"></p>
@@ -786,15 +786,25 @@
 
     function applyCloudEventLog(events, existingList = []) {
       const map = new Map(existingList.map(item => [item.id, item]));
+      const deletedTs = new Map();
+
       events.forEach(ev => {
         if (!ev || typeof ev !== 'object') return;
-        if (ev.op === 'upsert' && ev.sub && ev.sub.id && ev.sub.student1Name && Array.isArray(ev.sub.ideas)) {
-          const prev = map.get(ev.sub.id);
-          if (!prev || (ev.sub.updatedAtMs || 0) >= (prev.updatedAtMs || 0)) {
-            map.set(ev.sub.id, ev.sub);
+        if (ev.op === 'delete' && ev.subId) {
+          const ts = ev.ts || Date.now();
+          if (ts >= (deletedTs.get(ev.subId) || 0)) {
+            deletedTs.set(ev.subId, ts);
           }
-        } else if (ev.op === 'delete' && ev.subId) {
           map.delete(ev.subId);
+        } else if (ev.op === 'upsert' && ev.sub && ev.sub.id && ev.sub.student1Name && Array.isArray(ev.sub.ideas)) {
+          const subUpdated = ev.sub.updatedAtMs || ev.sub.createdAtMs || 0;
+          const delTime = deletedTs.get(ev.sub.id) || 0;
+          if (subUpdated > delTime) {
+            const prev = map.get(ev.sub.id);
+            if (!prev || subUpdated >= (prev.updatedAtMs || 0)) {
+              map.set(ev.sub.id, ev.sub);
+            }
+          }
         }
       });
       return Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
@@ -1138,6 +1148,7 @@
     let isTeacherUnlocked = false;
     let lastStudentSubmission = null;
     let submissions = [];
+    let deletedSubmissionIds = new Set();
     let activeStatusFilter = 'ALL';
     let pendingConfirmCallback = null;
 
@@ -1148,24 +1159,35 @@
       return `ap_csp_create_pt_proposals_${roomCode || 'CSP-2026-2027'}`;
     }
 
+    function getDeletedKey(roomCode) {
+      return `ap_csp_create_pt_deleted_${roomCode || 'CSP-2026-2027'}`;
+    }
+
     function loadSubmissionsForRoom(roomCode) {
       try {
+        const rawDeleted = localStorage.getItem(getDeletedKey(roomCode));
+        deletedSubmissionIds = rawDeleted ? new Set(JSON.parse(rawDeleted)) : new Set();
+
         const raw = localStorage.getItem(getStorageKey(roomCode));
         if (raw) {
           const parsed = JSON.parse(raw);
-          submissions = Array.isArray(parsed) ? parsed : [];
+          submissions = Array.isArray(parsed)
+            ? parsed.filter(item => item && !deletedSubmissionIds.has(item.id))
+            : [];
         } else {
           submissions = [];
         }
       } catch (err) {
         console.warn('Could not read from localStorage:', err);
         submissions = [];
+        deletedSubmissionIds = new Set();
       }
     }
 
     function saveSubmissions() {
       try {
         localStorage.setItem(getStorageKey(currentRoomCode), JSON.stringify(submissions));
+        localStorage.setItem(getDeletedKey(currentRoomCode), JSON.stringify(Array.from(deletedSubmissionIds)));
       } catch (err) {
         console.warn('Could not save to localStorage:', err);
       }
@@ -1176,9 +1198,11 @@
       if (!window.__cloudSync || !window.__cloudSync.enabled) return;
       window.__cloudSync.subscribeRoom(roomCode, (cloudList) => {
         if (Array.isArray(cloudList)) {
-          const cloudMap = new Map(cloudList.map(item => [item.id, item]));
+          const filteredCloud = cloudList.filter(item => item && !deletedSubmissionIds.has(item.id));
+          const cloudMap = new Map(filteredCloud.map(item => [item.id, item]));
           let hasLocalOnly = false;
           submissions.forEach(localItem => {
+            if (deletedSubmissionIds.has(localItem.id)) return;
             const remoteItem = cloudMap.get(localItem.id);
             if (!remoteItem) {
               cloudMap.set(localItem.id, localItem);
@@ -1207,22 +1231,34 @@
         showToast('Live cloud unavailable on this network—use Import Sync Link or .JSON.');
         return;
       }
+      const syncIcon = document.getElementById('syncNowIcon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
       showToast('Syncing live student responses...');
-      if (typeof window.__cloudSync.fetchNow === 'function') {
-        const latest = await window.__cloudSync.fetchNow(currentRoomCode);
-        if (Array.isArray(latest)) {
-          const map = new Map(latest.map(item => [item.id, item]));
-          submissions.forEach(localItem => {
-            if (!map.has(localItem.id)) {
-              map.set(localItem.id, localItem);
-              window.__cloudSync.saveOne(currentRoomCode, localItem);
-            }
-          });
-          submissions = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          saveSubmissions();
-          renderDashboard();
-          showToast(`Synced! ${submissions.length} team proposal(s) up to date.`);
+      try {
+        if (typeof window.__cloudSync.fetchNow === 'function') {
+          const latest = await window.__cloudSync.fetchNow(currentRoomCode);
+          if (Array.isArray(latest)) {
+            const filteredLatest = latest.filter(item => item && !deletedSubmissionIds.has(item.id));
+            const map = new Map(filteredLatest.map(item => [item.id, item]));
+            submissions.forEach(localItem => {
+              if (deletedSubmissionIds.has(localItem.id)) return;
+              const remoteItem = map.get(localItem.id);
+              if (!remoteItem) {
+                map.set(localItem.id, localItem);
+                window.__cloudSync.saveOne(currentRoomCode, localItem);
+              } else if ((localItem.updatedAtMs || 0) > (remoteItem.updatedAtMs || 0)) {
+                map.set(localItem.id, localItem);
+                window.__cloudSync.saveOne(currentRoomCode, localItem);
+              }
+            });
+            submissions = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            saveSubmissions();
+            renderDashboard();
+            showToast(`Synced! ${submissions.length} team proposal(s) up to date.`);
+          }
         }
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
       }
     }
 
@@ -2035,15 +2071,16 @@
       openConfirmModal(
         'Delete Student Proposal?',
         `Are you sure you want to permanently remove "${sub.student1Name}" from class ${currentRoomCode}?`,
-        () => {
+        async () => {
+          deletedSubmissionIds.add(subId);
           submissions = submissions.filter(s => s.id !== subId);
           saveSubmissions();
-          if (window.__cloudSync && window.__cloudSync.enabled) {
-            window.__cloudSync.deleteOne(currentRoomCode, subId);
-          }
           closeConfirmModal();
           renderDashboard();
-          showToast('Proposal removed.');
+          showToast(`Removed proposal from ${sub.student1Name}.`);
+          if (window.__cloudSync && window.__cloudSync.enabled) {
+            await window.__cloudSync.deleteOne(currentRoomCode, subId);
+          }
         }
       );
     }
@@ -2053,7 +2090,9 @@
       let added = 0;
       SAMPLE_SUBMISSIONS.forEach(sample => {
         if (!existingIds.has(sample.id)) {
+          deletedSubmissionIds.delete(sample.id);
           const copy = JSON.parse(JSON.stringify(sample));
+          copy.updatedAtMs = Date.now();
           submissions.push(copy);
           if (window.__cloudSync && window.__cloudSync.enabled) {
             window.__cloudSync.saveOne(currentRoomCode, copy);
@@ -2312,9 +2351,32 @@
     }
 
     function exportSingleStudentJSON() {
-      const target = lastStudentSubmission || submissions[0];
+      let target = lastStudentSubmission;
       if (!target) {
-        showToast('Please submit your project proposal first before exporting.');
+        const draftName = (document.getElementById('student1Name')?.value || '').trim();
+        const draftIdea1 = collectIdeaFromSlot(1);
+        if (draftName && draftIdea1.title) {
+          const workMode = document.getElementById('workModeInput')?.value || 'Solo';
+          const student2Name = workMode === 'Pair' ? (document.getElementById('student2Name')?.value || '').trim() : '';
+          const ideas = [draftIdea1];
+          const draftIdea2 = collectIdeaFromSlot(2);
+          if (draftIdea2.title) ideas.push(draftIdea2);
+          target = {
+            id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            createdAtMs: Date.now(),
+            submittedAt: 'Draft Export',
+            workMode,
+            student1Name: draftName,
+            student2Name,
+            teacherFeedback: '',
+            ideas
+          };
+        } else if (submissions.length > 0) {
+          target = submissions[0];
+        }
+      }
+      if (!target) {
+        showToast('Please fill out or submit your project proposal first before exporting.');
         return;
       }
       const safeName = (target.student1Name || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -2477,6 +2539,17 @@
           if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
         });
       }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeTeacherPinModal();
+          toggleShareModal(false);
+          toggleGuidelinesModal(false);
+          closeHandbookModal();
+          closeDetailModal();
+          closeConfirmModal();
+        }
+      });
 
       loadSubmissionsForRoom(currentRoomCode);
 
