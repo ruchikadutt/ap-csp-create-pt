@@ -19,7 +19,6 @@
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
     }
-    /* Custom scrollbar for clean tables and modals */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -34,7 +33,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    /* Print formatting for individual proposal sheets */
     @media print {
       body * {
         visibility: hidden;
@@ -86,19 +84,19 @@
 
         <!-- View Switcher Tabs & Utility Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Live Cloud Sync Status & Room Code Badge -->
+          <!-- Sync Status & Room Code Badge -->
           <div id="syncStatusPill" onclick="toggleShareModal(true)" title="Click to configure Class Room Code & Share Links" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-2 cursor-pointer hover:bg-emerald-100 transition">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            <span id="syncStatusLabel">Connecting...</span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="syncStatusLabel">GitHub / Local Mode</span>
             <span id="activeRoomBadge" class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-mono text-[11px] font-bold text-indigo-700">CSP-2026</span>
           </div>
 
           <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-            <button id="tabSubmitBtn" onclick="switchTab('submit')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer">
+            <button id="tabSubmitBtn" type="button" onclick="switchTab('submit')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer">
               <i data-lucide="file-edit" class="w-4 h-4"></i>
               <span>Student Form</span>
             </button>
-            <button id="tabDashboardBtn" onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+            <button id="tabDashboardBtn" type="button" onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
               <i data-lucide="clipboard-check" class="w-4 h-4"></i>
               <span>Teacher Review</span>
               <span id="navSubmissionCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">3</span>
@@ -106,13 +104,13 @@
           </div>
 
           <!-- Share & Sync Hub Button -->
-          <button onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="toggleShareModal(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="share-2" class="w-4 h-4"></i>
             <span>Share &amp; Sync</span>
           </button>
 
           <!-- Official Guidelines Button -->
-          <button onclick="toggleGuidelinesModal(true)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="toggleGuidelinesModal(true)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
             <span class="hidden sm:inline">AP Guidelines</span>
           </button>
@@ -146,22 +144,22 @@
           </div>
           <h2 class="text-xl sm:text-2xl font-bold">Student Project Proposal Form</h2>
           <p class="text-indigo-100 text-sm leading-relaxed">
-            Submit <strong>at least 1 required idea</strong> and <strong>at most 2 ideas</strong> for live teacher review. Your submission syncs automatically to Class Room <strong id="bannerRoomCode" class="underline font-mono">CSP-2026</strong>.
+            Submit <strong>at least 1 required idea</strong> and <strong>at most 2 ideas</strong> for teacher review in Class Room <strong id="bannerRoomCode" class="underline font-mono">CSP-2026</strong>.
           </p>
         </div>
         <div class="flex flex-wrap gap-2 self-start md:self-center shrink-0">
-          <button onclick="toggleShareModal(true)" class="inline-flex items-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+          <button type="button" onclick="toggleShareModal(true)" class="inline-flex items-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
             <i data-lucide="share-2" class="w-4 h-4"></i>
-            Share &amp; Room Code
+            Share &amp; Export
           </button>
-          <button onclick="toggleGuidelinesModal(true)" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition backdrop-blur-sm cursor-pointer">
+          <button type="button" onclick="toggleGuidelinesModal(true)" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition backdrop-blur-sm cursor-pointer">
             <i data-lucide="info" class="w-4 h-4"></i>
             College Board Rules
           </button>
         </div>
       </div>
 
-      <!-- Expandable AP CSP Create Task Walkthrough Video Card -->
+      <!-- Expandable AP CSP Create Task Walkthrough Video Card (Auto-hides if YouTube is blocked) -->
       <div id="mainVideoCard" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
@@ -170,7 +168,7 @@
             </div>
             <div>
               <h3 class="text-sm font-bold">AP CSP Create Performance Task — Overview &amp; Walkthrough Video</h3>
-              <p id="mainVideoSubtext" class="text-[11px] text-slate-300">Watch before planning your 1–2 project ideas, list abstraction, and student-developed procedure</p>
+              <p class="text-[11px] text-slate-300">Watch before planning your 1–2 project ideas, list abstraction, and student-developed procedure</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -287,7 +285,14 @@
 
               <!-- Dynamic Idea Count & Add/Remove Control -->
               <div id="ideaCountControlBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <!-- Populated dynamically by toggleSecondIdea() -->
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-700">Active Ideas: <span class="text-indigo-600">1 of 2</span></span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Min 1 Met</span>
+                </div>
+                <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>+ Add Optional 2nd Idea (Max 2)</span>
+                </button>
               </div>
             </div>
 
@@ -305,7 +310,7 @@
 
         <!-- Step 2: Idea #1 (Required) and Optional Idea #2 Cards -->
         <div id="ideasFormGrid" class="grid grid-cols-1 max-w-4xl mx-auto gap-6">
-          <!-- Dynamically populated with Idea #1 (Required) and Idea #2 (Optional) -->
+          <!-- Dynamically populated on load -->
         </div>
 
         <!-- Step 3: Academic Integrity & Attestation + Submit -->
@@ -322,7 +327,7 @@
             </div>
 
             <label class="flex items-start gap-3 bg-white p-3.5 rounded-xl border border-amber-200/80 cursor-pointer hover:bg-amber-50/30 transition">
-              <input type="checkbox" id="integrityCheck" required class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" />
+              <input type="checkbox" id="integrityCheck" required class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer" />
               <span class="text-xs font-medium text-slate-700 leading-snug">
                 I/We attest that our group has at most 2 members, we have submitted 1–2 original ideas, we will collaborate <strong>only</strong> on program code development, and we will complete our Video (Component B) and Personalized Project Reference (Component C) strictly individually. *
               </span>
@@ -438,11 +443,11 @@
         <div class="flex items-center gap-2.5">
           <i data-lucide="share-2" class="w-5 h-5"></i>
           <div>
-            <h3 class="font-bold text-base">Live Cloud Sync &amp; Class Sharing Hub</h3>
-            <p class="text-xs text-emerald-100">Students &amp; teacher share the same Class Room Code for instant real-time updates</p>
+            <h3 class="font-bold text-base">Class Sharing &amp; Proposal Export Hub</h3>
+            <p class="text-xs text-emerald-100">Share direct student links or export/merge student JSON proposal files</p>
           </div>
         </div>
-        <button onclick="toggleShareModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+        <button type="button" onclick="toggleShareModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -455,11 +460,11 @@
               <i data-lucide="radio" class="w-4 h-4 text-indigo-600"></i> 1. Active Class Room Code
             </label>
             <span id="modalSyncDetail" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-700 border border-emerald-200">
-              Real-Time Sync Ready
+              GitHub / Local Mode
             </span>
           </div>
           <p class="text-xs text-slate-600">
-            Everyone connected to the same <strong>Class Room Code</strong> sees proposals, approvals, and feedback update live across devices.
+            Organize proposals by class period (e.g., <code class="font-mono bg-white px-1 rounded">CSP-2026</code> or <code class="font-mono bg-white px-1 rounded">APCSP-P2</code>).
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" id="roomCodeInput" placeholder="e.g., APCSP-P2" class="flex-1 px-3.5 py-2 bg-white border border-indigo-300 rounded-xl text-xs font-mono font-bold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -476,7 +481,7 @@
           </label>
 
           <div class="space-y-1">
-            <span class="text-[11px] font-bold text-indigo-700">Student Submission Form Link (Post to LMS / Google Classroom):</span>
+            <span class="text-[11px] font-bold text-indigo-700">Student Submission Form Link (Post to Google Classroom / Canvas):</span>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="shareStudentUrlInput" readonly class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:outline-none" />
               <button type="button" onclick="copyShareUrl('shareStudentUrlInput', 'Student form link copied!')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
@@ -496,41 +501,41 @@
           </div>
         </div>
 
-        <!-- 3. Backup JSON Export / Import -->
+        <!-- 3. Student JSON Export & Teacher Merge -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                <i data-lucide="file-down" class="w-4 h-4"></i> Backup Export (.JSON)
+                <i data-lucide="file-down" class="w-4 h-4"></i> Student Export (.JSON)
               </h4>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Download a snapshot of all current room proposals as a <code class="font-mono bg-slate-100 px-1 rounded">.json</code> backup file.
+                Students download their proposal <code class="font-mono bg-slate-100 px-1 rounded">.json</code> file to submit on Google Classroom / Canvas.
               </p>
             </div>
             <button type="button" onclick="exportProposalsJSON()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="download" class="w-4 h-4"></i> Download Backup (.JSON)
+              <i data-lucide="download" class="w-4 h-4"></i> Download Proposal (.JSON)
             </button>
           </div>
 
           <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
             <div class="space-y-1">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
-                <i data-lucide="file-up" class="w-4 h-4"></i> Import &amp; Sync (.JSON)
+                <i data-lucide="file-up" class="w-4 h-4"></i> Teacher Import &amp; Merge (.JSON)
               </h4>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Upload a <code class="font-mono bg-slate-100 px-1 rounded">.json</code> file to merge proposals into this live cloud room.
+                Select one or multiple student <code class="font-mono bg-slate-100 px-1 rounded">.json</code> files to merge into your review dashboard.
               </p>
             </div>
             <label class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> Upload &amp; Merge (.JSON)
-              <input type="file" accept=".json,application/json" onchange="importProposalsJSON(event)" class="hidden" />
+              <input type="file" accept=".json,application/json" multiple onchange="importProposalsJSON(event)" class="hidden" />
             </label>
           </div>
         </div>
       </div>
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="toggleShareModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+        <button type="button" onclick="toggleShareModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
           Done
         </button>
       </div>
@@ -550,13 +555,13 @@
             <p class="text-xs text-indigo-100">College Board Student Handout &amp; Course Framework Reference</p>
           </div>
         </div>
-        <button onclick="toggleGuidelinesModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
+        <button type="button" onclick="toggleGuidelinesModal(false)" class="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
-        <!-- Embedded Reference Video Inside Guidelines Modal -->
+        <!-- Embedded Reference Video Inside Guidelines Modal (Auto-hides if blocked) -->
         <div id="modalVideoSection" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
           <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
             <span class="font-bold flex items-center gap-1.5">
@@ -627,7 +632,7 @@
       </div>
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="toggleGuidelinesModal(false)" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+        <button type="button" onclick="toggleGuidelinesModal(false)" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
           Got It
         </button>
       </div>
@@ -645,10 +650,10 @@
           <h3 class="font-bold text-base">Detailed Proposal &amp; AP CSP Rubric Inspection</h3>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
           </button>
-          <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer">
+          <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -672,10 +677,10 @@
       </div>
       <p id="confirmModalBody" class="text-xs text-slate-600 leading-relaxed"></p>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
           Cancel
         </button>
-        <button id="confirmModalAcceptBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">
+        <button type="button" id="confirmModalAcceptBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">
           Confirm
         </button>
       </div>
@@ -689,123 +694,248 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- FIREBASE REAL-TIME CLOUD SYNC MODULE                                    -->
+  <!-- MAIN APPLICATION LOGIC (COMPLETE & SELF-CONTAINED)                      -->
   <!-- ======================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CONSTANTS & OFFICIAL COLLEGE BOARD CRITERIA
+    // -------------------------------------------------------------------------
+    const TECHNICAL_CRITERIA = [
+      {
+        id: 'crit_input',
+        label: 'Program Input',
+        desc: 'Takes input from user, device, online data stream, or file.'
+      },
+      {
+        id: 'crit_list',
+        label: 'List / Collection Abstraction',
+        desc: 'Stores & uses a list/collection to manage complexity.'
+      },
+      {
+        id: 'crit_proc',
+        label: 'Student-Developed Procedure',
+        desc: 'Custom procedure with defined name, return type (if needed), & >= 1 parameter.'
+      },
+      {
+        id: 'crit_algo',
+        label: 'Sequencing, Selection & Iteration',
+        desc: 'Algorithm inside the procedure uses all three constructs.'
+      },
+      {
+        id: 'crit_call',
+        label: 'Procedure Call',
+        desc: 'Explicit call to the student-developed procedure with arguments.'
+      },
+      {
+        id: 'crit_output',
+        label: 'Program Output',
+        desc: 'Produces visual, textual, audible, or tactile output based on input.'
+      }
+    ];
 
-    window.CloudSyncBridge = {
-      enabled: false,
-      db: null,
-      auth: null,
-      user: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
-      unsubscribe: null,
+    const SAMPLE_SUBMISSIONS = [
+      {
+        id: 'sub-sample-1',
+        createdAtMs: Date.now() - 3600000 * 3,
+        submittedAt: 'Today, 9:15 AM',
+        workMode: 'Pair',
+        student1Name: 'Maya Lin',
+        student1Period: 'P2 - #1042',
+        student2Name: 'Jordan Patel',
+        student2Period: 'P2 - #1088',
+        collabPlan: 'Maya will build the list filtering & scoring algorithm; Jordan will design the UI inputs, game loop, and test edge cases.',
+        teacherFeedback: '',
+        ideas: [
+          {
+            slot: 1,
+            status: 'PENDING',
+            title: 'EcoRoute Campus Commute Optimizer',
+            language: 'Python (PyScript / Tkinter)',
+            problem: 'Students driving solo to school increase morning traffic congestion and carbon emissions without knowing which classmates live along their route.',
+            ideaSummary: 'An interactive carpool matcher that scores nearby student riders based on zip code, arrival window, and seat availability.',
+            inputDesc: 'User enters home zone, earliest/latest arrival time, and available seats.',
+            processDesc: 'Procedure findBestMatches(zone, maxDetour) iterates through the riderList, checks selection rules for time/distance compatibility, and ranks top matches.',
+            outputDesc: 'Displays ranked carpool matches, estimated CO2 saved, and a visual route summary.',
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            customCriteria: 'Filter handles empty rider lists without crashing.'
+          },
+          {
+            slot: 2,
+            status: 'PENDING',
+            title: 'AP Flashcard Mastery Spaced-Repetition Trainer',
+            language: 'JavaScript (HTML/CSS)',
+            problem: 'Students waste study time reviewing vocabulary terms they already know instead of focusing on weak AP CSP concepts.',
+            ideaSummary: 'A quiz app that dynamically re-queues missed terms using a confidence score list.',
+            inputDesc: 'User selects Big Idea category and clicks confidence rating (1–3) after each card.',
+            processDesc: 'Procedure buildStudyQueue(category, minScore) loops over cardBank, selects cards below threshold, and builds a prioritized deck.',
+            outputDesc: 'Displays next flashcard, mastery progress bar, and end-of-session accuracy breakdown.',
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            customCriteria: 'Tracks streak counter across 15+ sample terms.'
+          }
+        ]
+      },
+      {
+        id: 'sub-sample-2',
+        createdAtMs: Date.now() - 3600000 * 2,
+        submittedAt: 'Today, 10:05 AM',
+        workMode: 'Solo',
+        student1Name: 'Devon Brooks',
+        student1Period: 'P4 - #2019',
+        student2Name: '',
+        student2Period: '',
+        collabPlan: '',
+        teacherFeedback: 'Idea #1 has a strong data abstraction and clear algorithm. Approved to begin coding!',
+        ideas: [
+          {
+            slot: 1,
+            status: 'APPROVED',
+            title: 'ChordProgression Melody Generator',
+            language: 'JavaScript (Tone.js)',
+            problem: 'Beginner student musicians struggle to compose harmonious chord progressions in a chosen musical key.',
+            ideaSummary: 'Generates and plays 4-bar chord progressions based on mood and key signature selected by the user.',
+            inputDesc: 'User selects musical key (C, G, F, Am) and mood (Upbeat, Calm, Dramatic).',
+            processDesc: 'Procedure generateProgression(keyNotes, moodType) iterates over scale degrees, applies selection rules for tension/resolution, and returns a chord list.',
+            outputDesc: 'Plays synthesized audio chords and highlights active notes on an on-screen keyboard.',
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            customCriteria: 'Supports playback tempo adjustment from 60 to 140 BPM.'
+          },
+          {
+            slot: 2,
+            status: 'REJECTED',
+            title: 'Simple Dice Roll Simulator',
+            language: 'Python',
+            problem: 'Board game players sometimes misplace physical dice.',
+            ideaSummary: 'Rolls two random numbers between 1 and 6 and prints the sum.',
+            inputDesc: 'User presses Enter to roll.',
+            processDesc: 'Generates two random integers and adds them.',
+            outputDesc: 'Prints the roll result.',
+            criteria: ['crit_input', 'crit_output'],
+            customCriteria: ''
+          }
+        ]
+      },
+      {
+        id: 'sub-sample-3',
+        createdAtMs: Date.now() - 3600000,
+        submittedAt: 'Today, 10:42 AM',
+        workMode: 'Solo',
+        student1Name: 'Sofia Alvarez',
+        student1Period: 'P2 - #1067',
+        student2Name: '',
+        student2Period: '',
+        collabPlan: '',
+        teacherFeedback: '',
+        ideas: [
+          {
+            slot: 1,
+            status: 'PENDING',
+            title: 'Hydration & Caffeine Balance Tracker',
+            language: 'App Lab (JavaScript)',
+            problem: 'High school athletes often over-consume caffeinated energy drinks without tracking daily water intake.',
+            ideaSummary: 'Logs beverages throughout the day and calculates net hydration score and caffeine safety alerts.',
+            inputDesc: 'User picks drink type, ounce volume, and activity level.',
+            processDesc: 'Procedure evaluateHydration(drinkLog, targetOz) iterates through logged drinks, sums water vs. caffeine, and triggers warning flags.',
+            outputDesc: 'Updates hydration gauge, remaining water goal, and personalized health tip.',
+            criteria: ['crit_input', 'crit_list', 'crit_proc', 'crit_algo', 'crit_call', 'crit_output'],
+            customCriteria: 'Warns if daily caffeine exceeds 200 mg.'
+          }
+        ]
+      }
+    ];
 
-      async init() {
-        try {
-          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-            this.setOfflineState('Local Storage Mode');
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let currentRoomCode = 'CSP-2026';
+    let hasSecondIdea = false;
+    let currentStatusFilter = 'ALL';
+    let videoExpanded = true;
+    let submissions = [];
+    let pendingConfirmCallback = null;
+
+    // -------------------------------------------------------------------------
+    // 3. INITIALIZATION & URL PARAMETER HANDLING
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      const viewParam = params.get('view');
+
+      if (roomParam) {
+        currentRoomCode = sanitizeRoomCode(roomParam);
+      }
+
+      setActiveRoomCode(currentRoomCode, false);
+      loadSubmissionsFromStorage();
+      renderIdeaFormCards();
+      renderDashboard();
+      checkYouTubeAvailability();
+
+      if (viewParam === 'teacher' || viewParam === 'dashboard') {
+        switchTab('dashboard');
+      } else {
+        switchTab('submit');
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+
+    function sanitizeRoomCode(raw) {
+      const clean = String(raw || 'CSP-2026').trim().replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase();
+      return clean || 'CSP-2026';
+    }
+
+    function getStorageKey(room) {
+      return `ap_csp_create_pt_proposals_${sanitizeRoomCode(room)}`;
+    }
+
+    function loadSubmissionsFromStorage() {
+      try {
+        const raw = localStorage.getItem(getStorageKey(currentRoomCode));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            submissions = parsed;
             return;
           }
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          this.auth = getAuth(app);
-          this.db = getFirestore(app);
-
-          // Authenticate first before any Firestore operations
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
-            this.user = cred.user;
-          } else {
-            const cred = await signInAnonymously(this.auth);
-            this.user = cred.user;
-          }
-
-          this.enabled = true;
-          this.subscribeToRoom(window.currentRoomCode || 'CSP-2026');
-        } catch (err) {
-          console.warn('Cloud sync initialization fallback to local mode:', err);
-          this.setOfflineState('Offline / Local Cache');
         }
-      },
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
 
-      setOfflineState(label) {
-        const dot = document.getElementById('syncDot');
-        const lbl = document.getElementById('syncStatusLabel');
-        const detail = document.getElementById('modalSyncDetail');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        if (lbl) lbl.textContent = label;
-        if (detail) detail.textContent = label + ' (Auto-saves locally)';
-      },
+      // Seed default room with realistic examples; custom rooms start clean
+      if (currentRoomCode === 'CSP-2026') {
+        submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
+        saveSubmissionsToStorage();
+      } else {
+        submissions = [];
+      }
+    }
 
-      setLiveState() {
-        const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const dot = document.getElementById('syncDot');
-        const lbl = document.getElementById('syncStatusLabel');
-        const detail = document.getElementById('modalSyncDetail');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        if (lbl) lbl.textContent = 'Live Cloud Sync Active';
-        if (detail) detail.textContent = `Live Cloud Sync Active • Synced ${nowStr}`;
-      },
+    function saveSubmissionsToStorage() {
+      try {
+        localStorage.setItem(getStorageKey(currentRoomCode), JSON.stringify(submissions));
+      } catch (e) {
+        console.warn('Could not write localStorage:', e);
+      }
+    }
 
-      getCollectionRef(roomCode) {
-        const safeRoom = String(roomCode || 'CSP-2026').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'CSP-2026';
-        // Strict public artifact path rule: /artifacts/{appId}/public/data/{collectionName}
-        return collection(this.db, 'artifacts', this.appId, 'public', 'data', `csp_proposals_${safeRoom}`);
-      },
+    function setActiveRoomCode(code, reloadData) {
+      currentRoomCode = sanitizeRoomCode(code);
+      const badge = document.getElementById('activeRoomBadge');
+      const banner = document.getElementById('bannerRoomCode');
+      const modalInput = document.getElementById('roomCodeInput');
+      if (badge) badge.textContent = currentRoomCode;
+      if (banner) banner.textContent = currentRoomCode;
+      if (modalInput) modalInput.value = currentRoomCode;
 
-      subscribeToRoom(roomCode) {
-        if (!this.enabled || !this.user) return;
-        if (typeof this.unsubscribe === 'function') {
-          this.unsubscribe();
-        }
+      updateShareLinks();
 
-        const colRef = this.getCollectionRef(roomCode);
-        this.unsubscribe = onSnapshot(
-          colRef,
-          (snapshot) => {
-            const cloudList = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              if (data && data.student1Name && Array.isArray(data.ideas)) {
-                cloudList.push({ ...data, id: docSnap.id });
-              }
-            });
-
-            // Sort newest submissions first in memory
-            cloudList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-
-            if (typeof window.receiveCloudSubmissions === 'function') {
-              window.receiveCloudSubmissions(cloudList, roomCode);
-            } else {
-              window.__pendingCloudSnapshot = { cloudList, roomCode };
-            }
-            this.setLiveState();
-          },
-          (error) => {
-            console.warn('Firestore snapshot listener error:', error);
-            this.setOfflineState('Sync Reconnecting...');
-          }
-        );
-      },
-// ... existing code ... -->
-      if (triggerResubscribe) {
+      if (reloadData) {
         loadSubmissionsFromStorage();
         renderDashboard();
-        if (window.CloudSyncBridge && window.CloudSyncBridge.enabled) {
-          window.CloudSyncBridge.subscribeToRoom(clean);
-        }
       }
     }
 
@@ -814,55 +944,12 @@
       if (!input) return;
       const clean = sanitizeRoomCode(input.value);
       setActiveRoomCode(clean, true);
-      showToast(`Connected to Class Room: ${clean}`);
+      showToast(`Switched to Class Room: ${clean}`);
     }
 
-    // Called by CloudSyncBridge whenever real-time Firestore updates arrive
-    window.receiveCloudSubmissions = function (cloudList, roomCode) {
-      if (roomCode !== window.currentRoomCode) return;
-
-      if (cloudList.length > 0) {
-        submissions = cloudList;
-        window.submissions = submissions;
-        saveSubmissionsToStorage();
-        renderDashboard();
-      } else {
-        // If the cloud room is brand new/empty, seed the default room with sample proposals once
-        // or keep custom rooms clean so teachers start fresh
-        const localSaved = loadRawLocalSubmissions(roomCode);
-        if (localSaved && localSaved.length > 0) {
-          submissions = localSaved;
-          window.submissions = submissions;
-          renderDashboard();
-          // Push local offline entries up to cloud
-          localSaved.forEach(item => {
-            if (window.CloudSyncBridge) window.CloudSyncBridge.upsertProposal(roomCode, item);
-          });
-        } else if (roomCode === 'CSP-2026') {
-          submissions = JSON.parse(JSON.stringify(SAMPLE_SUBMISSIONS));
-          window.submissions = submissions;
-          saveSubmissionsToStorage();
-          renderDashboard();
-          submissions.forEach(item => {
-            if (window.CloudSyncBridge) window.CloudSyncBridge.upsertProposal(roomCode, item);
-          });
-        } else {
-          submissions = [];
-          window.submissions = submissions;
-          saveSubmissionsToStorage();
-          renderDashboard();
-        }
-      }
-    };
-
-    // Process any cloud snapshot that arrived before window.receiveCloudSubmissions was defined
-    if (window.__pendingCloudSnapshot) {
-      const { cloudList, roomCode } = window.__pendingCloudSnapshot;
-      delete window.__pendingCloudSnapshot;
-      window.receiveCloudSubmissions(cloudList, roomCode);
-    }
-
-    // Automatically hide video embeds if YouTube is blocked or fails to load
+    // -------------------------------------------------------------------------
+    // 4. VIDEO AVAILABILITY CHECK & DRAWER TOGGLE
+    // -------------------------------------------------------------------------
     function handleVideoEmbedError() {
       const mainCard = document.getElementById('mainVideoCard');
       const modalVideoSection = document.getElementById('modalVideoSection');
@@ -901,7 +988,840 @@
     }
 
     window.addEventListener('offline', handleVideoEmbedError);
-    checkYouTubeAvailability();
 
-    function loadRawLocalSubmissions(roomCode) {
-// ... existing code ... -->
+    function toggleVideoDrawer() {
+      videoExpanded = !videoExpanded;
+      const wrapper = document.getElementById('videoEmbedWrapper');
+      const text = document.getElementById('toggleVideoText');
+      const icon = document.getElementById('toggleVideoIcon');
+      if (wrapper) wrapper.classList.toggle('hidden', !videoExpanded);
+      if (text) text.textContent = videoExpanded ? 'Hide Video' : 'Show Video';
+      if (icon) icon.setAttribute('data-lucide', videoExpanded ? 'chevron-up' : 'chevron-down');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. NAVIGATION & WORK MODE TOGGLES
+    // -------------------------------------------------------------------------
+    function switchTab(tab) {
+      const submitView = document.getElementById('submitView');
+      const dashboardView = document.getElementById('dashboardView');
+      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
+      const tabDashboardBtn = document.getElementById('tabDashboardBtn');
+
+      if (tab === 'dashboard') {
+        submitView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
+        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+        renderDashboard();
+      } else {
+        dashboardView.classList.add('hidden');
+        submitView.classList.remove('hidden');
+        tabSubmitBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-xs cursor-pointer';
+        tabDashboardBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setWorkMode(mode) {
+      const workModeInput = document.getElementById('workModeInput');
+      const partnerContainer = document.getElementById('partnerContainer');
+      const modeSoloBtn = document.getElementById('modeSoloBtn');
+      const modePairBtn = document.getElementById('modePairBtn');
+      const groupCapBadge = document.getElementById('groupCapBadge');
+      const s2Name = document.getElementById('student2Name');
+      const s2Period = document.getElementById('student2Period');
+      const collabPlan = document.getElementById('collabPlan');
+
+      workModeInput.value = mode;
+
+      if (mode === 'Pair') {
+        partnerContainer.classList.remove('hidden');
+        modePairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
+        modeSoloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        groupCapBadge.innerHTML = '<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)';
+        s2Name.required = true;
+        s2Period.required = true;
+        collabPlan.required = true;
+      } else {
+        partnerContainer.classList.add('hidden');
+        modeSoloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-700 font-semibold text-sm transition cursor-pointer';
+        modePairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition cursor-pointer';
+        groupCapBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        groupCapBadge.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)';
+        s2Name.required = false;
+        s2Period.required = false;
+        collabPlan.required = false;
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. DYNAMIC 1–2 IDEA FORM RENDERING (PRESERVING USER INPUT)
+    // -------------------------------------------------------------------------
+    function captureCurrentIdeaInputs(slot) {
+      const titleEl = document.getElementById(`idea${slot}_title`);
+      if (!titleEl) return null;
+      const checkedCriteria = TECHNICAL_CRITERIA
+        .filter(c => {
+          const cb = document.getElementById(`idea${slot}_${c.id}`);
+          return cb && cb.checked;
+        })
+        .map(c => c.id);
+
+      return {
+        title: titleEl.value || '',
+        language: document.getElementById(`idea${slot}_language`)?.value || '',
+        problem: document.getElementById(`idea${slot}_problem`)?.value || '',
+        ideaSummary: document.getElementById(`idea${slot}_summary`)?.value || '',
+        inputDesc: document.getElementById(`idea${slot}_input`)?.value || '',
+        processDesc: document.getElementById(`idea${slot}_process`)?.value || '',
+        outputDesc: document.getElementById(`idea${slot}_output`)?.value || '',
+        criteria: checkedCriteria,
+        customCriteria: document.getElementById(`idea${slot}_customCriteria`)?.value || ''
+      };
+    }
+
+    function toggleSecondIdea(enable) {
+      const savedIdea1 = captureCurrentIdeaInputs(1);
+      hasSecondIdea = Boolean(enable);
+      renderIdeaFormCards(savedIdea1, null);
+    }
+
+    function buildIdeaCardHTML(slot, existingData) {
+      const isPrimary = slot === 1;
+      const data = existingData || {
+        title: '',
+        language: '',
+        problem: '',
+        ideaSummary: '',
+        inputDesc: '',
+        processDesc: '',
+        outputDesc: '',
+        criteria: [],
+        customCriteria: ''
+      };
+
+      const badgeHTML = isPrimary
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Required (Idea 1 of ${hasSecondIdea ? '2' : '1'})</span>`
+        : `<div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">Optional Backup (Idea 2 of 2)</span>
+            <button type="button" onclick="toggleSecondIdea(false)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center gap-1 cursor-pointer transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+            </button>
+          </div>`;
+
+      const criteriaHTML = TECHNICAL_CRITERIA.map(c => {
+        const isChecked = Array.isArray(data.criteria) && data.criteria.includes(c.id);
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/40 hover:border-indigo-200 transition cursor-pointer select-none">
+            <input type="checkbox" id="idea${slot}_${c.id}" ${isChecked ? 'checked' : ''} class="mt-0.5 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer" />
+            <div class="text-xs leading-snug">
+              <span class="font-bold text-slate-800 block">${c.label}</span>
+              <span class="text-slate-500">${c.desc}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border-2 ${isPrimary ? 'border-indigo-200' : 'border-purple-200'} shadow-sm p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl ${isPrimary ? 'bg-indigo-600 text-white' : 'bg-purple-600 text-white'} font-extrabold text-sm flex items-center justify-center">
+                #${slot}
+              </span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                  ${isPrimary ? 'Project Idea #1 — Primary Choice' : 'Project Idea #2 — Alternative Option'}
+                </h3>
+                <p class="text-xs text-slate-500">Define the problem, computational solution, and AP CSP technical checkpoints</p>
+              </div>
+            </div>
+            ${badgeHTML}
+          </div>
+
+          <!-- Title & Programming Language -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="idea${slot}_title" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Project Title *</label>
+              <input type="text" id="idea${slot}_title" required value="${escapeAttr(data.title)}" placeholder="e.g., Smart Study Planner & Quiz Generator" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="idea${slot}_language" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Programming Language *</label>
+              <select id="idea${slot}_language" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="" ${!data.language ? 'selected' : ''}>Select language...</option>
+                <option value="Python" ${data.language === 'Python' ? 'selected' : ''}>Python</option>
+                <option value="JavaScript (HTML/CSS)" ${data.language === 'JavaScript (HTML/CSS)' ? 'selected' : ''}>JavaScript (HTML/CSS)</option>
+                <option value="App Lab (Code.org)" ${data.language === 'App Lab (Code.org)' ? 'selected' : ''}>App Lab (Code.org)</option>
+                <option value="Scratch / Snap!" ${data.language === 'Scratch / Snap!' ? 'selected' : ''}>Scratch / Snap!</option>
+                <option value="Java" ${data.language === 'Java' ? 'selected' : ''}>Java</option>
+                <option value="Other" ${data.language === 'Other' ? 'selected' : ''}>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Problem & Core Idea -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="idea${slot}_problem" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Problem Statement / Purpose *</label>
+              <textarea id="idea${slot}_problem" required rows="3" placeholder="What real-world problem does this solve, or what creative interest does it explore?" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(data.problem)}</textarea>
+            </div>
+            <div>
+              <label for="idea${slot}_summary" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Core Idea &amp; Computational Solution *</label>
+              <textarea id="idea${slot}_summary" required rows="3" placeholder="How will your software work? Include your planned list/collection and student-developed procedure." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(data.ideaSummary)}</textarea>
+            </div>
+          </div>
+
+          <!-- Input -> Processing -> Output -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <div>
+              <label for="idea${slot}_input" class="block text-xs font-bold text-indigo-700 mb-1">1. Program Input *</label>
+              <textarea id="idea${slot}_input" required rows="2" placeholder="User clicks, text input, file, or data stream..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(data.inputDesc)}</textarea>
+            </div>
+            <div>
+              <label for="idea${slot}_process" class="block text-xs font-bold text-indigo-700 mb-1">2. List &amp; Procedure Algorithm *</label>
+              <textarea id="idea${slot}_process" required rows="2" placeholder="Procedure name, parameters, list used, & sequencing/selection/iteration..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(data.processDesc)}</textarea>
+            </div>
+            <div>
+              <label for="idea${slot}_output" class="block text-xs font-bold text-indigo-700 mb-1">3. Program Output *</label>
+              <textarea id="idea${slot}_output" required rows="2" placeholder="Visual display, score, sound, or recommendation..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(data.outputDesc)}</textarea>
+            </div>
+          </div>
+
+          <!-- 6 College Board Success Criteria Checkboxes -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                College Board Technical Success Criteria (Check all planned)
+              </label>
+              <span class="text-[11px] font-medium text-slate-500">All 6 are required in your final Component A code</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${criteriaHTML}
+            </div>
+          </div>
+
+          <!-- Custom Student Success Milestone -->
+          <div>
+            <label for="idea${slot}_customCriteria" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Personal Success Milestone / Edge-Case Goal (Optional)</label>
+            <input type="text" id="idea${slot}_customCriteria" value="${escapeAttr(data.customCriteria)}" placeholder="e.g., Handles invalid user input cleanly without crashing" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIdeaFormCards(savedIdea1, savedIdea2) {
+      const grid = document.getElementById('ideasFormGrid');
+      const controlBox = document.getElementById('ideaCountControlBox');
+      const submitBtnText = document.getElementById('submitBtnText');
+
+      if (!grid || !controlBox) return;
+
+      if (hasSecondIdea) {
+        grid.className = 'grid grid-cols-1 xl:grid-cols-2 gap-6';
+        grid.innerHTML = buildIdeaCardHTML(1, savedIdea1) + buildIdeaCardHTML(2, savedIdea2);
+        controlBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700">Active Ideas: <span class="text-purple-700">2 of 2 (Maximum Reached)</span></span>
+            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[11px]">Max 2</span>
+          </div>
+          <button type="button" onclick="toggleSecondIdea(false)" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+            <span>Remove Idea #2 (Submit 1 Idea Only)</span>
+          </button>
+        `;
+        if (submitBtnText) submitBtnText.textContent = 'Submit 2 Proposals for Review';
+      } else {
+        grid.className = 'grid grid-cols-1 max-w-4xl mx-auto gap-6';
+        grid.innerHTML = buildIdeaCardHTML(1, savedIdea1);
+        controlBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700">Active Ideas: <span class="text-indigo-600">1 of 2</span></span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Min 1 Met</span>
+          </div>
+          <button type="button" onclick="toggleSecondIdea(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>+ Add Optional 2nd Idea (Max 2)</span>
+          </button>
+        `;
+        if (submitBtnText) submitBtnText.textContent = 'Submit 1 Proposal for Review';
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. STUDENT FORM SUBMISSION HANDLER
+    // -------------------------------------------------------------------------
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const workMode = document.getElementById('workModeInput').value;
+      const student1Name = document.getElementById('student1Name').value.trim();
+      const student1Period = document.getElementById('student1Period').value.trim();
+      const student2Name = workMode === 'Pair' ? document.getElementById('student2Name').value.trim() : '';
+      const student2Period = workMode === 'Pair' ? document.getElementById('student2Period').value.trim() : '';
+      const collabPlan = workMode === 'Pair' ? document.getElementById('collabPlan').value.trim() : '';
+
+      const idea1Data = captureCurrentIdeaInputs(1);
+      const ideasList = [
+        {
+          slot: 1,
+          status: 'PENDING',
+          ...idea1Data
+        }
+      ];
+
+      if (hasSecondIdea) {
+        const idea2Data = captureCurrentIdeaInputs(2);
+        if (idea2Data) {
+          ideasList.push({
+            slot: 2,
+            status: 'PENDING',
+            ...idea2Data
+          });
+        }
+      }
+
+      const now = new Date();
+      const formattedTime = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+        ', ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      const newProposal = {
+        id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        createdAtMs: Date.now(),
+        submittedAt: formattedTime,
+        workMode,
+        student1Name,
+        student1Period,
+        student2Name,
+        student2Period,
+        collabPlan,
+        teacherFeedback: '',
+        ideas: ideasList
+      };
+
+      submissions.unshift(newProposal);
+      saveSubmissionsToStorage();
+
+      // Reset form cleanly
+      document.getElementById('proposalForm').reset();
+      setWorkMode('Solo');
+      hasSecondIdea = false;
+      renderIdeaFormCards();
+
+      showToast(`Submitted ${ideasList.length} idea${ideasList.length > 1 ? 's' : ''} for ${student1Name}!`);
+      switchTab('dashboard');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. TEACHER DASHBOARD FILTERING, REVIEW & MUTUALLY EXCLUSIVE APPROVAL
+    // -------------------------------------------------------------------------
+    function getTeamOverallStatus(sub) {
+      if (sub.ideas.some(i => i.status === 'APPROVED')) return 'APPROVED';
+      if (sub.ideas.every(i => i.status === 'REJECTED')) return 'REJECTED';
+      return 'PENDING';
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].forEach(key => {
+        const btn = document.getElementById(`filter_${key}`);
+        if (!btn) return;
+        if (key === status) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+        }
+      });
+      renderDashboard();
+    }
+
+    function decideIdea(subId, ideaSlot, decision) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      if (decision === 'APPROVED') {
+        // Approve selected idea and automatically reject the alternative idea (if 2 submitted)
+        sub.ideas.forEach(idea => {
+          idea.status = idea.slot === ideaSlot ? 'APPROVED' : 'REJECTED';
+        });
+        showToast(`Approved Idea #${ideaSlot} for ${sub.student1Name}!`);
+      } else if (decision === 'REJECTED') {
+        const target = sub.ideas.find(i => i.slot === ideaSlot);
+        if (target) target.status = 'REJECTED';
+        showToast(`Marked Idea #${ideaSlot} as Rejected / Needs Revision.`);
+      } else if (decision === 'RESET') {
+        sub.ideas.forEach(idea => {
+          idea.status = 'PENDING';
+        });
+        showToast(`Reset review decision for ${sub.student1Name}.`);
+      }
+
+      saveSubmissionsToStorage();
+      renderDashboard();
+    }
+
+    function updateTeacherFeedback(subId, value) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      sub.teacherFeedback = value;
+      saveSubmissionsToStorage();
+    }
+
+    function requestDeleteSubmission(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      openConfirmModal(
+        'Delete Student Proposal?',
+        `Are you sure you want to permanently remove the submission from ${escapeHTML(sub.student1Name)}? This action cannot be undone.`,
+        () => {
+          submissions = submissions.filter(s => s.id !== subId);
+          saveSubmissionsToStorage();
+          renderDashboard();
+          showToast('Proposal deleted.');
+        }
+      );
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById('reviewCardsContainer');
+      const searchVal = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      // Update counters
+      const totalTeams = submissions.length;
+      const pendingCount = submissions.filter(s => getTeamOverallStatus(s) === 'PENDING').length;
+      const approvedCount = submissions.filter(s => getTeamOverallStatus(s) === 'APPROVED').length;
+      const rejectedCount = submissions.filter(s => getTeamOverallStatus(s) === 'REJECTED').length;
+
+      document.getElementById('navSubmissionCount').textContent = totalTeams;
+      document.getElementById('statTotalTeams').textContent = totalTeams;
+      document.getElementById('statPendingCount').textContent = pendingCount;
+      document.getElementById('statApprovedCount').textContent = approvedCount;
+      document.getElementById('statRejectedCount').textContent = rejectedCount;
+
+      const filtered = submissions.filter(sub => {
+        const overall = getTeamOverallStatus(sub);
+        if (currentStatusFilter !== 'ALL' && overall !== currentStatusFilter) return false;
+
+        if (!searchVal) return true;
+        const haystack = [
+          sub.student1Name,
+          sub.student1Period,
+          sub.student2Name,
+          sub.student2Period,
+          ...sub.ideas.map(i => `${i.title} ${i.language} ${i.problem}`)
+        ].join(' ').toLowerCase();
+        return haystack.includes(searchVal);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">No Matching Student Proposals</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Switch to the <strong>Student Form</strong> tab to submit a new proposal, adjust your status filter, or import student <code class="font-mono bg-slate-100 px-1 rounded">.json</code> files.
+            </p>
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(sub => {
+        const overall = getTeamOverallStatus(sub);
+        const teamHeaderBadge = overall === 'APPROVED'
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Approved (1 Selected)</span>'
+          : overall === 'REJECTED'
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">Needs Revision</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Pending Review</span>';
+
+        const modeBadge = sub.workMode === 'Pair'
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Pair (2/2): ${escapeHTML(sub.student1Name)} &amp; ${escapeHTML(sub.student2Name)}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Solo (1/2): ${escapeHTML(sub.student1Name)}</span>`;
+
+        const ideasGridCols = sub.ideas.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1';
+
+        const ideasHTML = sub.ideas.map(idea => {
+          const isApproved = idea.status === 'APPROVED';
+          const isRejected = idea.status === 'REJECTED';
+          const cardBorder = isApproved
+            ? 'border-emerald-400 bg-emerald-50/30'
+            : isRejected
+              ? 'border-rose-200 bg-rose-50/20 opacity-85'
+              : 'border-slate-200 bg-slate-50/40';
+
+          const statusPill = isApproved
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">APPROVED</span>'
+            : isRejected
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">NOT SELECTED / REJECTED</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">AWAITING DECISION</span>';
+
+          const criteriaCount = Array.isArray(idea.criteria) ? idea.criteria.length : 0;
+
+          return `
+            <div class="rounded-xl border-2 ${cardBorder} p-4 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-white">Idea #${idea.slot}</span>
+                    <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">${escapeHTML(idea.language)}</span>
+                  </div>
+                  ${statusPill}
+                </div>
+
+                <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(idea.title)}</h4>
+
+                <div class="space-y-1.5 text-xs text-slate-700">
+                  <p><strong class="text-slate-900">Problem:</strong> ${escapeHTML(idea.problem)}</p>
+                  <p><strong class="text-slate-900">Solution:</strong> ${escapeHTML(idea.ideaSummary)}</p>
+                  <p><strong class="text-slate-900">Algorithm &amp; List:</strong> ${escapeHTML(idea.processDesc)}</p>
+                </div>
+
+                <div class="pt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${criteriaCount === 6 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${criteriaCount} / 6 AP CSP Criteria Checked
+                  </span>
+                  ${idea.customCriteria ? `<span class="px-2 py-0.5 rounded text-[11px] bg-white border border-slate-200 text-slate-600">Goal: ${escapeHTML(idea.customCriteria)}</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Approve / Reject Buttons -->
+              <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'APPROVED')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold ${isApproved ? 'bg-emerald-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>${isApproved ? 'Approved' : 'Approve Idea #' + idea.slot}</span>
+                </button>
+                <button type="button" onclick="decideIdea('${sub.id}', ${idea.slot}, 'REJECTED')" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition inline-flex items-center justify-center gap-1 cursor-pointer">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <span>Reject</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+            <!-- Card Top Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${modeBadge}
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                    ${sub.ideas.length} Idea${sub.ideas.length > 1 ? 's' : ''} Submitted
+                  </span>
+                  <span class="text-xs text-slate-400">&bull; ${escapeHTML(sub.submittedAt)}</span>
+                </div>
+                <p class="text-xs text-slate-500">
+                  IDs: <span class="font-mono">${escapeHTML(sub.student1Period)}</span>${sub.student2Period ? ` &amp; <span class="font-mono">${escapeHTML(sub.student2Period)}</span>` : ''}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${teamHeaderBadge}
+                <button type="button" onclick="openDetailModal('${sub.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Full Rubric / Print
+                </button>
+                <button type="button" onclick="decideIdea('${sub.id}', 1, 'RESET')" title="Reset Approval/Rejection" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition">
+                  Reset
+                </button>
+                <button type="button" onclick="requestDeleteSubmission('${sub.id}')" title="Delete Proposal" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 cursor-pointer transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Idea Comparison -->
+            <div class="grid ${ideasGridCols} gap-4">
+              ${ideasHTML}
+            </div>
+
+            <!-- Inline Teacher Feedback Input -->
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <label class="text-xs font-bold text-slate-600 shrink-0 flex items-center gap-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 text-indigo-600"></i> Teacher Feedback:
+              </label>
+              <input
+                type="text"
+                value="${escapeAttr(sub.teacherFeedback || '')}"
+                onchange="updateTeacherFeedback('${sub.id}', this.value)"
+                placeholder="Add scope feedback or revision instructions for this student/team..."
+                class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+              />
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. MODALS, SHARING, CSV & JSON IMPORT/EXPORT
+    // -------------------------------------------------------------------------
+    function toggleShareModal(show) {
+      const modal = document.getElementById('shareModal');
+      if (!modal) return;
+      if (show) {
+        updateShareLinks();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateShareLinks() {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const studentInput = document.getElementById('shareStudentUrlInput');
+      const teacherInput = document.getElementById('shareTeacherUrlInput');
+      if (studentInput) studentInput.value = `${baseUrl}?room=${currentRoomCode}&view=student`;
+      if (teacherInput) teacherInput.value = `${baseUrl}?room=${currentRoomCode}&view=teacher`;
+    }
+
+    function copyShareUrl(inputId, successMsg) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Select the link and press Ctrl+C / Cmd+C to copy.');
+      }
+    }
+
+    function toggleGuidelinesModal(show) {
+      const modal = document.getElementById('guidelinesModal');
+      if (!modal) return;
+      modal.classList.toggle('hidden', !show);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openDetailModal(subId) {
+      const sub = submissions.find(s => s.id === subId);
+      if (!sub) return;
+      const printArea = document.getElementById('printArea');
+      const modal = document.getElementById('detailModal');
+
+      const ideasDetailHTML = sub.ideas.map(idea => {
+        const criteriaBadges = TECHNICAL_CRITERIA.map(c => {
+          const checked = Array.isArray(idea.criteria) && idea.criteria.includes(c.id);
+          return `
+            <div class="p-2.5 rounded-lg border ${checked ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-400'} text-xs flex items-center gap-2">
+              <span class="font-bold">${checked ? '✓' : '○'}</span>
+              <span>${c.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-base font-extrabold text-slate-900">Idea #${idea.slot}: ${escapeHTML(idea.title)}</h4>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${idea.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : idea.status === 'REJECTED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+                ${idea.status}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600"><strong>Language:</strong> ${escapeHTML(idea.language)}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50"><strong>Problem / Purpose:</strong><br/>${escapeHTML(idea.problem)}</div>
+              <div class="p-3 rounded-xl bg-slate-50"><strong>Core Solution:</strong><br/>${escapeHTML(idea.ideaSummary)}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-indigo-50/50"><strong>1. Input:</strong><br/>${escapeHTML(idea.inputDesc)}</div>
+              <div class="p-3 rounded-xl bg-indigo-50/50"><strong>2. List &amp; Procedure:</strong><br/>${escapeHTML(idea.processDesc)}</div>
+              <div class="p-3 rounded-xl bg-indigo-50/50"><strong>3. Output:</strong><br/>${escapeHTML(idea.outputDesc)}</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+              ${criteriaBadges}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      printArea.innerHTML = `
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">AP CSP Create Performance Task Proposal</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">
+              ${escapeHTML(sub.student1Name)} ${sub.student2Name ? '&amp; ' + escapeHTML(sub.student2Name) : ''} (${sub.workMode})
+            </h2>
+            <p class="text-xs text-slate-500">Room: ${currentRoomCode} &bull; Submitted: ${escapeHTML(sub.submittedAt)}</p>
+          </div>
+        </div>
+        ${sub.collabPlan ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs"><strong>Pair Collaboration Plan:</strong> ${escapeHTML(sub.collabPlan)}</div>` : ''}
+        ${ideasDetailHTML}
+        <div class="p-4 rounded-xl bg-slate-100 text-xs">
+          <strong>Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback || 'No feedback notes recorded yet.')}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, body, onAccept) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalBody').textContent = body;
+      pendingConfirmCallback = onAccept;
+      const acceptBtn = document.getElementById('confirmModalAcceptBtn');
+      acceptBtn.onclick = () => {
+        if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+        closeConfirmModal();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    function exportProposalsJSON() {
+      const payload = {
+        roomCode: currentRoomCode,
+        exportedAt: new Date().toISOString(),
+        proposals: submissions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AP_CSP_Proposals_${currentRoomCode}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded JSON proposal file!');
+    }
+
+    function importProposalsJSON(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let importedCount = 0;
+      let processedFiles = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const incomingList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.proposals) ? parsed.proposals : []);
+            const existingIds = new Set(submissions.map(s => s.id));
+
+            incomingList.forEach(item => {
+              if (item && item.student1Name && Array.isArray(item.ideas)) {
+                if (!existingIds.has(item.id)) {
+                  submissions.unshift(item);
+                  existingIds.add(item.id);
+                  importedCount++;
+                }
+              }
+            });
+          } catch (err) {
+            console.warn('Invalid JSON file skipped:', file.name, err);
+          } finally {
+            processedFiles++;
+            if (processedFiles === files.length) {
+              saveSubmissionsToStorage();
+              renderDashboard();
+              showToast(`Merged ${importedCount} new proposal(s) into ${currentRoomCode}!`);
+              event.target.value = '';
+            }
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function exportToCSV() {
+      const headers = [
+        'Room', 'Submitted At', 'Work Mode', 'Student 1', 'Student 1 ID',
+        'Student 2', 'Student 2 ID', 'Idea Slot', 'Status', 'Project Title',
+        'Language', 'Problem', 'Solution', 'Criteria Count', 'Teacher Feedback'
+      ];
+
+      const rows = [headers.join(',')];
+      submissions.forEach(sub => {
+        sub.ideas.forEach(idea => {
+          const row = [
+            currentRoomCode,
+            sub.submittedAt,
+            sub.workMode,
+            sub.student1Name,
+            sub.student1Period,
+            sub.student2Name || '',
+            sub.student2Period || '',
+            `Idea #${idea.slot}`,
+            idea.status,
+            idea.title,
+            idea.language,
+            idea.problem,
+            idea.ideaSummary,
+            `${(idea.criteria || []).length}/6`,
+            sub.teacherFeedback || ''
+          ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
+          rows.push(row.join(','));
+        });
+      });
+
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AP_CSP_CreatePT_Review_${currentRoomCode}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV spreadsheet!');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. UTILITIES (HTML ESCAPING & TOAST)
+    // -------------------------------------------------------------------------
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/\n/g, ' ');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
