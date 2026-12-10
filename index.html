@@ -271,6 +271,36 @@
               </button>
             </div>
           </div>
+
+          <!-- Student Status Lookup Card (Privacy-Safe: Shows Only Their Own Proposal Decision) -->
+          <div class="bg-slate-900 rounded-2xl border border-indigo-500/30 p-6 space-y-4 shadow-xl shadow-black/20">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 flex items-center justify-center shrink-0">
+                  <i data-lucide="search-check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">Check My Proposal Status</h3>
+                  <p class="text-[11px] text-slate-400">Enter your full name to see which idea your teacher selected &amp; read feedback</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="studentStatusLookupInput"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkStudentProposalStatus(); }"
+                placeholder="Enter your exact full name (e.g., Maya Lin)..."
+                class="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+              />
+              <button type="button" id="checkStatusBtn" onclick="checkStudentProposalStatus()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Check Decision
+              </button>
+            </div>
+
+            <div id="studentStatusResultContainer" class="hidden space-y-3 pt-1"></div>
+          </div>
         </form>
 
         <!-- RIGHT COLUMN (4 Cols): Video Guide & Timeline Milestones -->
@@ -942,10 +972,13 @@
     };
 
     window.__cloudSync.fetchNow = async function(roomCode) {
-      if (!window.__cloudSync.enabled || window.__cloudSync.mode !== 'ntfy') return null;
-      const events = await fetchLiveHistory(roomCode);
-      if (!Array.isArray(events)) return null;
-      return applyCloudEventLog(events, []);
+      if (!window.__cloudSync.enabled) return null;
+      if (window.__cloudSync.mode === 'ntfy') {
+        const events = await fetchLiveHistory(roomCode);
+        if (!Array.isArray(events)) return null;
+        return applyCloudEventLog(events, []);
+      }
+      return null;
     };
 
     window.__cloudSync.subscribeRoom = function(roomCode, onRoomData) {
@@ -1923,6 +1956,8 @@
         if (receiptSummary) {
           receiptSummary.textContent = `${teamLabel} • ${ideas.map(i => `"${i.title}"`).join(' & ')}`;
         }
+        const lookupInput = document.getElementById('studentStatusLookupInput');
+        if (lookupInput) lookupInput.value = student1Name;
         if (syncLinkOutput) {
           syncLinkOutput.value = buildStudentSyncUrl(newSubmission);
         }
@@ -1936,6 +1971,114 @@
         showToast(syncedToCloud ? 'Submitted & synced live to your teacher!' : 'Saved! Click "Copy Sync Link" and send it to your teacher.');
         if (window.lucide) lucide.createIcons();
       }
+    }
+
+    async function checkStudentProposalStatus() {
+      const input = document.getElementById('studentStatusLookupInput');
+      const container = document.getElementById('studentStatusResultContainer');
+      const query = (input?.value || '').trim().toLowerCase();
+
+      if (!query || query.length < 3) {
+        showToast('Please enter your full name (at least 3 characters).');
+        return;
+      }
+
+      if (container) {
+        container.classList.remove('hidden');
+        container.innerHTML = `<p class="text-xs text-slate-400 animate-pulse">Checking latest teacher review status...</p>`;
+      }
+
+      // Gather records from live cloud (if available) + local fallback, without exposing class list
+      let pool = [];
+      if (window.__cloudSync && window.__cloudSync.enabled && typeof window.__cloudSync.fetchNow === 'function') {
+        const cloudRecords = await window.__cloudSync.fetchNow(currentRoomCode);
+        if (Array.isArray(cloudRecords)) {
+          pool = cloudRecords;
+        }
+      }
+
+      try {
+        const rawLocal = localStorage.getItem(getStorageKey(currentRoomCode));
+        if (rawLocal) {
+          const parsedLocal = JSON.parse(rawLocal);
+          if (Array.isArray(parsedLocal)) {
+            const seenIds = new Set(pool.map(p => p.id));
+            parsedLocal.forEach(item => {
+              if (item && !seenIds.has(item.id)) pool.push(item);
+            });
+          }
+        }
+      } catch (e) {}
+
+      if (lastStudentSubmission && !pool.some(p => p.id === lastStudentSubmission.id)) {
+        pool.unshift(lastStudentSubmission);
+      }
+
+      // Match strictly by exact full name (Student 1 or Student 2) so students cannot browse other teams
+      const matches = pool.filter(sub => {
+        const s1 = (sub.student1Name || '').trim().toLowerCase();
+        const s2 = (sub.student2Name || '').trim().toLowerCase();
+        return s1 === query || s2 === query;
+      });
+
+      if (!container) return;
+
+      if (matches.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+            No submitted proposal found matching <strong class="text-white">"${escapeHTML(input.value.trim())}"</strong>. Make sure you entered the exact full name used when submitting.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = matches.map(sub => {
+        const teamNames = sub.workMode === 'Pair' && sub.student2Name
+          ? `${escapeHTML(sub.student1Name)} &amp; ${escapeHTML(sub.student2Name)}`
+          : escapeHTML(sub.student1Name);
+
+        const ideasMarkup = (sub.ideas || []).map(idea => {
+          const isApproved = idea.status === 'APPROVED';
+          const isRejected = idea.status === 'REJECTED';
+          const boxClass = isApproved
+            ? 'border-emerald-500/60 bg-emerald-950/25'
+            : isRejected
+              ? 'border-rose-500/40 bg-rose-950/15'
+              : 'border-slate-800 bg-slate-950';
+
+          return `
+            <div class="p-3.5 rounded-xl border ${boxClass} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-mono font-bold uppercase text-cyan-400">Idea #${idea.slot} &bull; ${escapeHTML(idea.language)}</p>
+                <p class="text-sm font-extrabold text-white">${escapeHTML(idea.title)}</p>
+              </div>
+              <div class="shrink-0">
+                ${renderIdeaStatusBadge(idea.status)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-white">${teamNames} <span class="text-slate-400 font-normal">&bull; Submitted ${escapeHTML(sub.submittedAt)}</span></p>
+            </div>
+            <div class="space-y-2">
+              ${ideasMarkup}
+            </div>
+            ${sub.teacherFeedback ? `
+              <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-100">
+                <strong class="text-indigo-300">Teacher Feedback:</strong> ${escapeHTML(sub.teacherFeedback)}
+              </div>
+            ` : `
+              <p class="text-[11px] text-slate-400">No teacher note added yet.</p>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
     }
 
     function updateBadgesAndStats() {
