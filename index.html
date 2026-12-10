@@ -74,7 +74,7 @@
               <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 2026–2027 Cohort
               </span>
-              <button type="button" onclick="toggleShareModal(true)" title="Change Class Room Code" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition cursor-pointer">
+              <button id="teacherRoomBadgeBtn" type="button" onclick="toggleShareModal(true)" title="Change Class Room Code (Teacher Only)" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition cursor-pointer">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
                 <span id="syncModeText" class="hidden sm:inline text-slate-400">Class:</span>
                 <span id="activeRoomBadge">CSP-2026-2027</span>
@@ -158,7 +158,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
+        <div id="teacherBannerRoomPill" class="hidden items-center gap-2 text-xs">
           <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-mono">
             Class: <strong id="bannerRoomCode" class="text-cyan-400">CSP-2026-2027</strong>
           </span>
@@ -541,8 +541,8 @@
             <i data-lucide="share-2" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-white">Class Room Code &amp; Proposal Sync</h3>
-            <p class="text-[11px] text-slate-400">Manage class code <span class="font-mono text-cyan-300">CSP-2026-2027</span> and backup files</p>
+            <h3 class="text-base font-extrabold text-white" id="shareModalTitle">Download Proposal Backup (.JSON)</h3>
+            <p class="text-[11px] text-slate-400" id="shareModalSubtitle">Save a local backup copy of your own proposal</p>
           </div>
         </div>
         <button type="button" onclick="toggleShareModal(false)" class="text-slate-400 hover:text-white p-1 cursor-pointer">
@@ -550,8 +550,8 @@
         </button>
       </div>
 
-      <!-- Class Code Switcher -->
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+      <!-- Class Code Switcher (Teacher Only) -->
+      <div id="teacherOnlyRoomSwitcher" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
         <label for="roomCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
           Active Class Code
         </label>
@@ -563,8 +563,8 @@
         </div>
       </div>
 
-      <!-- Share Links -->
-      <div class="space-y-3">
+      <!-- Share Links (Teacher Only) -->
+      <div id="teacherOnlyLinksSection" class="hidden space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Student Kickoff Link</label>
           <div class="flex gap-2">
@@ -1195,30 +1195,31 @@
     }
 
     function startLiveRoomListener(roomCode) {
+      if (!isTeacherUnlocked) return;
       if (!window.__cloudSync || !window.__cloudSync.enabled) return;
       window.__cloudSync.subscribeRoom(roomCode, (cloudList) => {
+        if (!isTeacherUnlocked) return;
         if (Array.isArray(cloudList)) {
-          const filteredCloud = cloudList.filter(item => item && !deletedSubmissionIds.has(item.id));
-          const cloudMap = new Map(filteredCloud.map(item => [item.id, item]));
-          let hasLocalOnly = false;
-          submissions.forEach(localItem => {
-            if (deletedSubmissionIds.has(localItem.id)) return;
-            const remoteItem = cloudMap.get(localItem.id);
-            if (!remoteItem) {
-              cloudMap.set(localItem.id, localItem);
-              hasLocalOnly = true;
-              window.__cloudSync.saveOne(roomCode, localItem);
-            } else if ((localItem.updatedAtMs || 0) > (remoteItem.updatedAtMs || 0)) {
-              cloudMap.set(localItem.id, localItem);
+          const localMap = new Map(submissions.map(s => [s.id, s]));
+          const merged = [];
+          cloudList.forEach(cloudItem => {
+            if (!cloudItem || deletedSubmissionIds.has(cloudItem.id)) return;
+            const localItem = localMap.get(cloudItem.id);
+            if (localItem && (localItem.updatedAtMs || 0) > (cloudItem.updatedAtMs || 0)) {
+              merged.push(localItem);
+            } else {
+              merged.push(cloudItem);
+            }
+            localMap.delete(cloudItem.id);
+          });
+          localMap.forEach(remainingLocal => {
+            if (!deletedSubmissionIds.has(remainingLocal.id)) {
+              merged.push(remainingLocal);
             }
           });
-          const mergedList = Array.from(cloudMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          const changed = JSON.stringify(mergedList) !== JSON.stringify(submissions);
-          submissions = mergedList;
-          if (changed || hasLocalOnly) {
-            saveSubmissions();
-          }
-          updateBadgesAndStats();
+          merged.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          submissions = merged;
+          saveSubmissions();
           if (!document.getElementById('dashboardView').classList.contains('hidden')) {
             renderDashboard();
           }
@@ -1227,39 +1228,59 @@
     }
 
     async function manualCloudSyncNow() {
-      if (!window.__cloudSync || !window.__cloudSync.enabled) {
-        showToast('Live cloud unavailable on this network—use Import Sync Link or .JSON.');
-        return;
-      }
-      const syncIcon = document.getElementById('syncNowIcon');
-      if (syncIcon) syncIcon.classList.add('animate-spin');
-      showToast('Syncing live student responses...');
+      if (!isTeacherUnlocked) return;
+      const icon = document.getElementById('syncNowIcon');
+      if (icon) icon.classList.add('animate-spin');
       try {
-        if (typeof window.__cloudSync.fetchNow === 'function') {
-          const latest = await window.__cloudSync.fetchNow(currentRoomCode);
-          if (Array.isArray(latest)) {
-            const filteredLatest = latest.filter(item => item && !deletedSubmissionIds.has(item.id));
-            const map = new Map(filteredLatest.map(item => [item.id, item]));
-            submissions.forEach(localItem => {
-              if (deletedSubmissionIds.has(localItem.id)) return;
-              const remoteItem = map.get(localItem.id);
-              if (!remoteItem) {
-                map.set(localItem.id, localItem);
-                window.__cloudSync.saveOne(currentRoomCode, localItem);
-              } else if ((localItem.updatedAtMs || 0) > (remoteItem.updatedAtMs || 0)) {
-                map.set(localItem.id, localItem);
-                window.__cloudSync.saveOne(currentRoomCode, localItem);
+        if (window.__cloudSync && window.__cloudSync.enabled && typeof window.__cloudSync.fetchNow === 'function') {
+          const cloudList = await window.__cloudSync.fetchNow(currentRoomCode);
+          if (Array.isArray(cloudList)) {
+            const localMap = new Map(submissions.map(s => [s.id, s]));
+            const merged = [];
+            cloudList.forEach(cloudItem => {
+              if (!cloudItem || deletedSubmissionIds.has(cloudItem.id)) return;
+              const localItem = localMap.get(cloudItem.id);
+              if (localItem && (localItem.updatedAtMs || 0) > (cloudItem.updatedAtMs || 0)) {
+                merged.push(localItem);
+              } else {
+                merged.push(cloudItem);
+              }
+              localMap.delete(cloudItem.id);
+            });
+            localMap.forEach(remainingLocal => {
+              if (!deletedSubmissionIds.has(remainingLocal.id)) {
+                merged.push(remainingLocal);
               }
             });
-            submissions = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            merged.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            submissions = merged;
             saveSubmissions();
             renderDashboard();
-            showToast(`Synced! ${submissions.length} team proposal(s) up to date.`);
+            showToast(`Synced! Showing ${submissions.length} team proposal(s).`);
+            return;
           }
         }
+        renderDashboard();
+        showToast('Refreshed local view.');
       } finally {
-        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 400);
       }
+    }
+
+    function openConfirmModal(title, body, onAccept) {
+      const modal = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const bodyEl = document.getElementById('confirmModalBody');
+      if (titleEl) titleEl.textContent = title;
+      if (bodyEl) bodyEl.textContent = body;
+      pendingConfirmCallback = onAccept;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.classList.add('hidden');
+      pendingConfirmCallback = null;
     }
 
     function escapeHTML(str) {
@@ -1273,9 +1294,7 @@
 
     function getIdeaSuccessCriteria(idea) {
       if (!idea) return [];
-      if (Array.isArray(idea.successCriteriaList) && idea.successCriteriaList.length > 0) {
-        return idea.successCriteriaList;
-      }
+      if (Array.isArray(idea.successCriteriaList)) return idea.successCriteriaList;
       if (typeof idea.successCriteria === 'string' && idea.successCriteria.trim()) {
         return idea.successCriteria.split('\n').map(s => s.trim()).filter(Boolean);
       }
@@ -1285,31 +1304,14 @@
     let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toastBanner');
-      const text = document.getElementById('toastMessage');
-      if (!banner || !text) return;
-      text.textContent = msg;
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = msg;
       banner.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 3400);
-    }
-
-    function openConfirmModal(title, body, onAccept) {
-      const modal = document.getElementById('confirmModal');
-      const titleEl = document.getElementById('confirmModalTitle');
-      const bodyEl = document.getElementById('confirmModalBody');
-      if (titleEl) titleEl.textContent = title;
-      if (bodyEl) bodyEl.textContent = body;
-      pendingConfirmCallback = onAccept;
-      if (modal) modal.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirmModal');
-      if (modal) modal.classList.add('hidden');
-      pendingConfirmCallback = null;
+      }, 3600);
     }
 
     function handleVideoEmbedError() {
@@ -1317,135 +1319,116 @@
       if (!wrapper) return;
       wrapper.innerHTML = `
         <div class="p-6 text-center space-y-2 bg-slate-950">
-          <p class="text-xs text-slate-300">Video preview unavailable in this frame.</p>
-          <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-bold">
-            Watch on YouTube
+          <p class="text-xs text-slate-300 font-bold">Video preview blocked by network filter.</p>
+          <a href="https://www.youtube.com/watch?v=K1l_mrGWJWk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold">
+            Watch Walkthrough on YouTube
           </a>
         </div>
       `;
     }
 
     // -------------------------------------------------------------------------
-    // 4. NAVIGATION, MODALS & ROOM URL MANAGEMENT
+    // 4. ROLE VISIBILITY, ROOM UI & NAVIGATION
     // -------------------------------------------------------------------------
     function applyRoleVisibility() {
-      const navCount = document.getElementById('navSubmissionCount');
-      const lockIcon = document.getElementById('teacherTabLockIcon');
-      const teacherLinkRow = document.getElementById('teacherOnlyShareLinkRow');
+      const roomBadgeBtn = document.getElementById('teacherRoomBadgeBtn');
+      const bannerRoomPill = document.getElementById('teacherBannerRoomPill');
+      const teacherRoomSwitcher = document.getElementById('teacherOnlyRoomSwitcher');
+      const teacherLinksSection = document.getElementById('teacherOnlyLinksSection');
+      const teacherShareRow = document.getElementById('teacherOnlyShareLinkRow');
       const teacherImportCard = document.getElementById('teacherOnlyImportCard');
       const shareJsonGrid = document.getElementById('shareJsonGrid');
+      const shareModalTitle = document.getElementById('shareModalTitle');
+      const shareModalSubtitle = document.getElementById('shareModalSubtitle');
       const shareExportBtnLabel = document.getElementById('shareExportBtnLabel');
       const exportJsonDesc = document.getElementById('exportJsonDesc');
+      const navCount = document.getElementById('navSubmissionCount');
+      const lockIcon = document.getElementById('teacherTabLockIcon');
 
       if (isTeacherUnlocked) {
-        if (navCount) navCount.classList.remove('hidden');
-        if (lockIcon) lockIcon.setAttribute('data-lucide', 'layout-dashboard');
-        if (teacherLinkRow) teacherLinkRow.classList.remove('hidden');
+        if (roomBadgeBtn) roomBadgeBtn.classList.remove('hidden');
+        if (bannerRoomPill) {
+          bannerRoomPill.classList.remove('hidden');
+          bannerRoomPill.classList.add('flex');
+        }
+        if (teacherRoomSwitcher) teacherRoomSwitcher.classList.remove('hidden');
+        if (teacherLinksSection) teacherLinksSection.classList.remove('hidden');
+        if (teacherShareRow) teacherShareRow.classList.remove('hidden');
         if (teacherImportCard) teacherImportCard.classList.remove('hidden');
-        if (shareJsonGrid) shareJsonGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
-        if (shareExportBtnLabel) shareExportBtnLabel.textContent = 'Share & Sync';
-        if (exportJsonDesc) exportJsonDesc.textContent = 'Export all class proposals as a backup .json file.';
+        if (shareJsonGrid) shareJsonGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        if (shareModalTitle) shareModalTitle.textContent = 'Class Room Code, Sync & JSON Backup';
+        if (shareModalSubtitle) shareModalSubtitle.textContent = 'Manage class room code, share links, or import student proposals';
+        if (shareExportBtnLabel) shareExportBtnLabel.textContent = 'Sync / Export';
+        if (exportJsonDesc) exportJsonDesc.textContent = 'Download all class proposals as a .json backup file.';
+        if (navCount) navCount.classList.remove('hidden');
+        if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
       } else {
-        if (navCount) navCount.classList.add('hidden');
-        if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
-        if (teacherLinkRow) teacherLinkRow.classList.add('hidden');
+        if (roomBadgeBtn) roomBadgeBtn.classList.add('hidden');
+        if (bannerRoomPill) {
+          bannerRoomPill.classList.add('hidden');
+          bannerRoomPill.classList.remove('flex');
+        }
+        if (teacherRoomSwitcher) teacherRoomSwitcher.classList.add('hidden');
+        if (teacherLinksSection) teacherLinksSection.classList.add('hidden');
+        if (teacherShareRow) teacherShareRow.classList.add('hidden');
         if (teacherImportCard) teacherImportCard.classList.add('hidden');
         if (shareJsonGrid) shareJsonGrid.className = 'grid grid-cols-1 gap-4';
+        if (shareModalTitle) shareModalTitle.textContent = 'Download Proposal Backup (.JSON)';
+        if (shareModalSubtitle) shareModalSubtitle.textContent = 'Save a local backup copy of your own proposal';
         if (shareExportBtnLabel) shareExportBtnLabel.textContent = 'Export (.JSON)';
-        if (exportJsonDesc) exportJsonDesc.textContent = 'Download your proposal .json file to submit on Google Classroom / Canvas.';
+        if (exportJsonDesc) exportJsonDesc.textContent = 'Download your proposal .json file as a backup.';
+        if (navCount) navCount.classList.add('hidden');
+        if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
       }
       if (window.lucide) lucide.createIcons();
     }
 
-    function lockTeacherSession() {
-      isTeacherUnlocked = false;
-      applyRoleVisibility();
-      switchTab('submit');
-      showToast('Teacher Review locked.');
-    }
+    function updateRoomUI() {
+      const badge = document.getElementById('activeRoomBadge');
+      const bannerCode = document.getElementById('bannerRoomCode');
+      const roomInput = document.getElementById('roomCodeInput');
+      if (badge) badge.textContent = currentRoomCode;
+      if (bannerCode) bannerCode.textContent = currentRoomCode;
+      if (roomInput) roomInput.value = currentRoomCode;
 
-    function encodeSubmissionToSyncToken(sub) {
       try {
-        const compact = {
-          r: currentRoomCode,
-          s: sub
-        };
-        const json = JSON.stringify(compact);
-        const utf8Bytes = encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) =>
-          String.fromCharCode(parseInt(p1, 16))
-        );
-        return btoa(utf8Bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      } catch (e) {
-        return '';
-      }
+        const base = new URL(window.location.href);
+        base.searchParams.delete('sync');
+        base.searchParams.set('room', currentRoomCode);
+
+        base.searchParams.delete('view');
+        const studentInput = document.getElementById('shareStudentUrlInput');
+        if (studentInput) studentInput.value = base.toString();
+
+        base.searchParams.set('view', 'teacher');
+        const teacherInput = document.getElementById('shareTeacherUrlInput');
+        if (teacherInput) teacherInput.value = base.toString();
+      } catch (e) {}
     }
 
-    function decodeSubmissionFromSyncToken(token) {
-      try {
-        let clean = token.trim();
-        if (clean.includes('sync=')) {
-          const urlObj = new URL(clean);
-          clean = urlObj.searchParams.get('sync') || '';
+    function switchTab(tabName) {
+      const submitView = document.getElementById('submitView');
+      const dashboardView = document.getElementById('dashboardView');
+      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
+      const tabDashboardBtn = document.getElementById('tabDashboardBtn');
+
+      if (tabName === 'dashboard') {
+        if (!isTeacherUnlocked) {
+          requestTeacherAccess();
+          return;
         }
-        if (!clean) return null;
-        let b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const binStr = atob(b64);
-        const pctEncoded = Array.from(binStr)
-          .map(ch => '%' + ('00' + ch.charCodeAt(0).toString(16)).slice(-2))
-          .join('');
-        const parsed = JSON.parse(decodeURIComponent(pctEncoded));
-        if (parsed && parsed.s && parsed.s.student1Name && Array.isArray(parsed.s.ideas)) {
-          return parsed;
-        }
-        return null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function buildStudentSyncUrl(sub) {
-      const baseUrl = window.location.href.split('?')[0].split('#')[0];
-      const token = encodeSubmissionToSyncToken(sub);
-      return `${baseUrl}?room=${encodeURIComponent(currentRoomCode)}&sync=${encodeURIComponent(token)}`;
-    }
-
-    function mergeIncomingSubmission(incomingSub, targetRoom) {
-      const roomToUse = targetRoom || currentRoomCode;
-      if (roomToUse !== currentRoomCode) {
-        currentRoomCode = roomToUse;
-        loadSubmissionsForRoom(currentRoomCode);
-        updateRoomUI();
-        startLiveRoomListener(currentRoomCode);
-      }
-      const existingIdx = submissions.findIndex(s => s.id === incomingSub.id);
-      if (existingIdx >= 0) {
-        submissions[existingIdx] = incomingSub;
+        submitView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
+        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
+        renderDashboard();
       } else {
-        submissions.unshift(incomingSub);
+        dashboardView.classList.add('hidden');
+        submitView.classList.remove('hidden');
+        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
+        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
       }
-      saveSubmissions();
-      if (window.__cloudSync && window.__cloudSync.enabled) {
-        window.__cloudSync.saveOne(currentRoomCode, incomingSub);
-      }
-    }
-
-    function importFromPastedSyncLink() {
-      const input = document.getElementById('teacherPasteSyncInput');
-      if (!input || !input.value.trim()) {
-        showToast('Paste a student Proposal Sync Link or Sync Code first.');
-        return;
-      }
-      const decoded = decodeSubmissionFromSyncToken(input.value);
-      if (!decoded) {
-        showToast('Invalid Sync Link or Code. Make sure you copied the full link.');
-        return;
-      }
-      mergeIncomingSubmission(decoded.s, decoded.r);
-      input.value = '';
-      renderDashboard();
-      toggleShareModal(false);
-      showToast(`Imported proposal from ${decoded.s.student1Name} into Teacher Review!`);
+      if (window.lucide) lucide.createIcons();
     }
 
     function requestTeacherAccess() {
@@ -1459,8 +1442,7 @@
       if (err) err.classList.add('hidden');
       if (input) input.value = '';
       if (modal) modal.classList.remove('hidden');
-      setTimeout(() => { if (input) input.focus(); }, 50);
-      if (window.lucide) lucide.createIcons();
+      setTimeout(() => input && input.focus(), 50);
     }
 
     function closeTeacherPinModal() {
@@ -1474,71 +1456,188 @@
       const err = document.getElementById('teacherPinError');
       const entered = (input?.value || '').trim();
 
-      if (entered.toUpperCase() === TEACHER_ACCESS_PASSWORD) {
+      if (entered === TEACHER_ACCESS_PASSWORD) {
         isTeacherUnlocked = true;
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
+        applyRoleVisibility();
+        updateRoomUI();
         startLiveRoomListener(currentRoomCode);
         manualCloudSyncNow();
-        applyRoleVisibility();
         switchTab('dashboard');
-        showToast('Teacher Review unlocked! Syncing live class submissions...');
+        showToast('Teacher Review unlocked!');
       } else {
         if (err) err.classList.remove('hidden');
       }
     }
 
-    function switchTab(tabName) {
-      if (tabName === 'dashboard' && !isTeacherUnlocked) {
-        requestTeacherAccess();
-        return;
+    function lockTeacherSession() {
+      isTeacherUnlocked = false;
+      if (window.__cloudSync) {
+        if (typeof window.__cloudSync.unsubscribe === 'function') {
+          window.__cloudSync.unsubscribe();
+          window.__cloudSync.unsubscribe = null;
+        }
+        if (window.__cloudSync.pollTimer) {
+          clearInterval(window.__cloudSync.pollTimer);
+          window.__cloudSync.pollTimer = null;
+        }
       }
+      submissions = lastStudentSubmission ? [lastStudentSubmission] : [];
+      applyRoleVisibility();
+      switchTab('submit');
+      showToast('Teacher Review locked.');
+    }
 
-      const submitView = document.getElementById('submitView');
-      const dashboardView = document.getElementById('dashboardView');
-      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
-      const tabDashboardBtn = document.getElementById('tabDashboardBtn');
+    // -------------------------------------------------------------------------
+    // 5. FORM UI: SOLO/PAIR SWITCHER, IDEA CARDS & MODALS
+    // -------------------------------------------------------------------------
+    function setWorkMode(mode) {
+      const modeInput = document.getElementById('workModeInput');
+      const soloBtn = document.getElementById('modeSoloBtn');
+      const pairBtn = document.getElementById('modePairBtn');
+      const partnerContainer = document.getElementById('partnerContainer');
+      const partnerInput = document.getElementById('student2Name');
+      const capBadge = document.getElementById('groupCapBadge');
 
-      if (tabName === 'dashboard') {
-        submitView.classList.add('hidden');
-        dashboardView.classList.remove('hidden');
-        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
-        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
-        renderDashboard();
+      if (modeInput) modeInput.value = mode;
+      if (mode === 'Pair') {
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
+        partnerContainer.classList.remove('hidden');
+        if (partnerInput) partnerInput.required = true;
+        if (capBadge) capBadge.innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)`;
       } else {
-        dashboardView.classList.add('hidden');
-        submitView.classList.remove('hidden');
-        tabSubmitBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-cyan-500 text-slate-950 shadow-sm cursor-pointer';
-        tabDashboardBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white cursor-pointer';
+        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
+        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
+        partnerContainer.classList.add('hidden');
+        if (partnerInput) {
+          partnerInput.required = false;
+          partnerInput.value = '';
+        }
+        if (capBadge) capBadge.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)`;
       }
-    }
-
-    function toggleGuidelinesModal(show) {
-      const modal = document.getElementById('guidelinesModal');
-      if (!modal) return;
-      modal.classList.toggle('hidden', !show);
-      if (show && window.lucide) lucide.createIcons();
-    }
-
-    function openHandbookModal() {
-      const modal = document.getElementById('handbookModal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
-    function closeHandbookModal() {
-      const modal = document.getElementById('handbookModal');
-      if (modal) modal.classList.add('hidden');
+    function updateSubmitButtonLabel() {
+      const btnText = document.getElementById('submitBtnText');
+      if (!btnText) return;
+      const hasIdea2 = Boolean(
+        (document.getElementById('idea2_title')?.value || '').trim() ||
+        (document.getElementById('idea2_language')?.value || '').trim() ||
+        (document.getElementById('idea2_problem')?.value || '').trim() ||
+        [1, 2, 3, 4, 5, 6].some(i => (document.getElementById(`idea2_sc_${i}`)?.value || '').trim())
+      );
+      btnText.textContent = hasIdea2
+        ? 'Submit Both Proposals (2 Ideas) for Teacher Review'
+        : 'Submit Proposal (1 Idea) for Teacher Review';
     }
 
-    function printHandbookPDF() {
-      const printArea = document.getElementById('printArea');
-      const handbookBody = document.getElementById('handbookPrintBody');
-      if (printArea && handbookBody) {
-        printArea.innerHTML = handbookBody.innerHTML;
-      }
-      window.print();
+    function buildIdeaCardHTML(slotNum, isRequired) {
+      const badgeLabel = isRequired ? 'STEP 02A &bull; REQUIRED' : 'STEP 02B &bull; OPTIONAL 2ND IDEA';
+      const heading = isRequired
+        ? 'Project Concept #1 (Required)'
+        : 'Project Concept #2 (Optional — Teacher Compares Both &amp; Picks One)';
+      const reqAttr = isRequired ? 'required' : '';
+      const borderClass = isRequired ? 'border-slate-800' : 'border-indigo-500/30';
+      const badgeClass = isRequired
+        ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+        : 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+
+      const criteriaRows = [1, 2, 3, 4, 5, 6].map(idx => {
+        const scReq = isRequired && idx <= 4 ? 'required' : '';
+        const placeholder = idx <= 4
+          ? `Criterion #${idx} (${isRequired ? 'Required' : 'Required if submitting Idea #2'}) — e.g., User input, list logic, or output behavior...`
+          : `Criterion #${idx} (Optional stretch goal)...`;
+        return `
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono font-bold text-slate-400 flex items-center justify-center shrink-0">0${idx}</span>
+            <input
+              type="text"
+              id="idea${slotNum}_sc_${idx}"
+              oninput="updateSubmitButtonLabel()"
+              ${scReq}
+              placeholder="${placeholder}"
+              class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+        `;
+      }).join('');
+
+      const techCheckboxes = TECHNICAL_CRITERIA.map(crit => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+          <input type="checkbox" name="idea${slotNum}_criteria" value="${crit.id}" checked class="mt-0.5 w-4 h-4 accent-cyan-400 rounded cursor-pointer" />
+          <div>
+            <p class="text-xs font-bold text-slate-200">${crit.label}</p>
+            <p class="text-[11px] text-slate-400">${crit.desc}</p>
+          </div>
+        </label>
+      `).join('');
+
+      return `
+        <div class="bg-slate-900 rounded-2xl border ${borderClass} p-6 space-y-5 shadow-xl shadow-black/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg ${badgeClass} font-mono font-bold text-xs border">${badgeLabel}</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">${heading}</h2>
+            </div>
+            <span class="text-[11px] text-slate-400">${isRequired ? 'Min 1 idea required' : 'Max 2 ideas total'}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="idea${slotNum}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Project Title ${isRequired ? '*' : ''}
+              </label>
+              <input type="text" id="idea${slotNum}_title" oninput="updateSubmitButtonLabel()" ${reqAttr} placeholder="e.g., Campus Commute Optimizer" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <div>
+              <label for="idea${slotNum}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Programming Language ${isRequired ? '*' : ''}
+              </label>
+              <input type="text" id="idea${slotNum}_language" oninput="updateSubmitButtonLabel()" ${reqAttr} placeholder="e.g., Python, JavaScript, Java, Snap!" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <div>
+            <label for="idea${slotNum}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              1. Problem or Purpose ${isRequired ? '*' : ''}
+            </label>
+            <textarea id="idea${slotNum}_problem" oninput="updateSubmitButtonLabel()" ${reqAttr} rows="2" placeholder="What real-world problem does this program solve, or what creative/analytical purpose does it serve?" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                2. Measurable Success Criteria (4–6 Specific Goals) ${isRequired ? '*' : ''}
+              </label>
+              <span class="text-[11px] text-cyan-400 font-semibold">4 minimum &bull; 6 maximum</span>
+            </div>
+            <div class="space-y-2">
+              ${criteriaRows}
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+              3. AP CSP Create PT Technical Checkpoints
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${techCheckboxes}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIdeaFormCards() {
+      const container = document.getElementById('ideasFormGrid');
+      if (!container) return;
+      container.innerHTML = buildIdeaCardHTML(1, true) + buildIdeaCardHTML(2, false);
+      updateSubmitButtonLabel();
+      if (window.lucide) lucide.createIcons();
     }
 
     function toggleShareModal(show) {
@@ -1547,51 +1646,27 @@
       if (show) {
         applyRoleVisibility();
         updateRoomUI();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
       }
-      modal.classList.toggle('hidden', !show);
-      if (show && window.lucide) lucide.createIcons();
-    }
-
-    function updateRoomUI() {
-      const badge = document.getElementById('activeRoomBadge');
-      const bannerCode = document.getElementById('bannerRoomCode');
-      const roomInput = document.getElementById('roomCodeInput');
-      const studentUrlInput = document.getElementById('shareStudentUrlInput');
-      const teacherUrlInput = document.getElementById('shareTeacherUrlInput');
-
-      if (badge) badge.textContent = currentRoomCode;
-      if (bannerCode) bannerCode.textContent = currentRoomCode;
-      if (roomInput) roomInput.value = currentRoomCode;
-
-      const baseUrl = window.location.href.split('?')[0].split('#')[0];
-      const encodedRoom = encodeURIComponent(currentRoomCode);
-      if (studentUrlInput) studentUrlInput.value = `${baseUrl}?room=${encodedRoom}&view=student`;
-      if (teacherUrlInput) teacherUrlInput.value = `${baseUrl}?room=${encodedRoom}&view=teacher`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function applyRoomCodeFromInput() {
+      if (!isTeacherUnlocked) return;
       const input = document.getElementById('roomCodeInput');
-      if (!input) return;
-      const cleaned = input.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+      const cleaned = (input?.value || '').trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
       if (!cleaned) {
-        showToast('Please enter a valid class code (letters, numbers, hyphens).');
+        showToast('Please enter a valid class code.');
         return;
       }
       currentRoomCode = cleaned;
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', currentRoomCode);
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-
+      updateRoomUI();
       loadSubmissionsForRoom(currentRoomCode);
       startLiveRoomListener(currentRoomCode);
-      updateRoomUI();
-      updateBadgesAndStats();
-      if (!document.getElementById('dashboardView').classList.contains('hidden')) {
-        renderDashboard();
-      }
-      showToast(`Switched to class "${currentRoomCode}"!`);
+      manualCloudSyncNow();
+      showToast(`Switched active class to ${currentRoomCode}`);
     }
 
     function copyShareUrl(inputId, successMsg) {
@@ -1601,229 +1676,132 @@
       input.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast(successMsg);
+        showToast(successMsg || 'Copied to clipboard!');
       } catch (err) {
-        showToast('Highlight and press Ctrl+C / Cmd+C to copy.');
+        showToast('Please press Ctrl+C / Cmd+C to copy.');
       }
     }
 
-    // -------------------------------------------------------------------------
-    // 5. STUDENT FORM INTERACTIVITY (SOLO/PAIR & 1–2 IDEAS)
-    // -------------------------------------------------------------------------
-    function setWorkMode(mode) {
-      const workModeInput = document.getElementById('workModeInput');
-      const soloBtn = document.getElementById('modeSoloBtn');
-      const pairBtn = document.getElementById('modePairBtn');
-      const partnerContainer = document.getElementById('partnerContainer');
-      const student2Name = document.getElementById('student2Name');
-      const badge = document.getElementById('groupCapBadge');
-
-      workModeInput.value = mode;
-
-      if (mode === 'Pair') {
-        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
-        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
-        partnerContainer.classList.remove('hidden');
-        student2Name.required = true;
-        badge.innerHTML = `<i data-lucide="users" class="w-3.5 h-3.5"></i> Pair (2 / 2 Max)`;
-      } else {
-        soloBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-cyan-300 font-bold text-xs sm:text-sm transition cursor-pointer';
-        pairBtn.className = 'flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer';
-        partnerContainer.classList.add('hidden');
-        student2Name.required = false;
-        student2Name.value = '';
-        badge.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5"></i> Solo (1 / 2 Max)`;
-      }
+    function toggleGuidelinesModal(show) {
+      const modal = document.getElementById('guidelinesModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
-    function snapshotIdeaInputs(slotNum) {
-      const titleEl = document.getElementById(`idea${slotNum}_title`);
-      if (!titleEl) return null;
-      const languageEl = document.getElementById(`idea${slotNum}_language`);
-      const problemEl = document.getElementById(`idea${slotNum}_problem`);
-      const scValues = {};
-      for (let i = 1; i <= 6; i++) {
-        const scEl = document.getElementById(`idea${slotNum}_sc_${i}`);
-        if (scEl) scValues[i] = scEl.value;
-      }
-      const checkedBoxes = document.querySelectorAll(`input[name="idea${slotNum}_criteria"]:checked`);
-      const checkedIds = Array.from(checkedBoxes).map(cb => cb.value);
-
-      return {
-        title: titleEl.value,
-        language: languageEl ? languageEl.value : '',
-        problem: problemEl ? problemEl.value : '',
-        scValues,
-        checkedIds
-      };
+    function openHandbookModal() {
+      const modal = document.getElementById('handbookModal');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function restoreIdeaInputs(slotNum, snap) {
-      if (!snap) return;
-      const titleEl = document.getElementById(`idea${slotNum}_title`);
-      const languageEl = document.getElementById(`idea${slotNum}_language`);
-      const problemEl = document.getElementById(`idea${slotNum}_problem`);
-      if (titleEl) titleEl.value = snap.title || '';
-      if (languageEl) languageEl.value = snap.language || '';
-      if (problemEl) problemEl.value = snap.problem || '';
+    function closeHandbookModal() {
+      const modal = document.getElementById('handbookModal');
+      if (modal) modal.classList.add('hidden');
+    }
 
-      for (let i = 1; i <= 6; i++) {
-        const scEl = document.getElementById(`idea${slotNum}_sc_${i}`);
-        if (scEl && snap.scValues && snap.scValues[i] !== undefined) {
-          scEl.value = snap.scValues[i];
+    function printHandbookPDF() {
+      const body = document.getElementById('handbookPrintBody');
+      const printArea = document.getElementById('printArea');
+      if (!body || !printArea) return;
+      printArea.innerHTML = `<div class="space-y-4 text-slate-900">${body.innerHTML}</div>`;
+      window.print();
+    }
+
+    // Compact URL Sync Token Helpers (Backup 1-Click Teacher Link)
+    function encodeSubmissionToSyncToken(sub) {
+      try {
+        const json = JSON.stringify({ r: currentRoomCode, s: sub });
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeSubmissionFromSyncToken(token) {
+      try {
+        let b64 = String(token || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        if (parsed && parsed.s && parsed.s.student1Name && Array.isArray(parsed.s.ideas)) {
+          return parsed;
         }
-      }
-
-      if (Array.isArray(snap.checkedIds)) {
-        const allBoxes = document.querySelectorAll(`input[name="idea${slotNum}_criteria"]`);
-        allBoxes.forEach(cb => {
-          cb.checked = snap.checkedIds.includes(cb.value);
-        });
+        return null;
+      } catch (e) {
+        return null;
       }
     }
 
-    function toggleSecondIdea(enable) {
-      const snap1 = snapshotIdeaInputs(1);
-      const snap2 = snapshotIdeaInputs(2);
-      renderIdeaFormCards();
-      restoreIdeaInputs(1, snap1);
-      if (snap2) restoreIdeaInputs(2, snap2);
-      if (enable) {
-        setTimeout(() => {
-          const title2 = document.getElementById('idea2_title');
-          if (title2) title2.focus();
-        }, 60);
+    function buildStudentSyncUrl(sub) {
+      const token = encodeSubmissionToSyncToken(sub);
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', currentRoomCode);
+      url.searchParams.set('view', 'teacher');
+      if (token) url.searchParams.set('sync', token);
+      return url.toString();
+    }
+
+    function mergeIncomingSubmission(incomingSub, roomFromLink) {
+      if (!incomingSub || !incomingSub.student1Name || !Array.isArray(incomingSub.ideas)) return false;
+      const targetRoom = roomFromLink || currentRoomCode;
+      if (isTeacherUnlocked) {
+        const existingIdx = submissions.findIndex(s => s.id === incomingSub.id);
+        if (existingIdx >= 0) {
+          submissions[existingIdx] = incomingSub;
+        } else {
+          submissions.unshift(incomingSub);
+        }
+        saveSubmissions();
+      } else {
+        try {
+          const raw = localStorage.getItem(getStorageKey(targetRoom));
+          const list = raw ? JSON.parse(raw) : [];
+          const idx = list.findIndex(s => s.id === incomingSub.id);
+          if (idx >= 0) list[idx] = incomingSub;
+          else list.unshift(incomingSub);
+          localStorage.setItem(getStorageKey(targetRoom), JSON.stringify(list));
+        } catch (e) {}
       }
+      if (window.__cloudSync && window.__cloudSync.enabled) {
+        window.__cloudSync.saveOne(targetRoom, incomingSub);
+      }
+      return true;
     }
 
-    function renderIdeaFormCards() {
-      const container = document.getElementById('ideasFormGrid');
-      const submitBtnText = document.getElementById('submitBtnText');
-      if (!container) return;
+    function importFromPastedSyncLink() {
+      if (!isTeacherUnlocked) return;
+      const input = document.getElementById('teacherPasteSyncInput');
+      const raw = (input?.value || '').trim();
+      if (!raw) {
+        showToast('Please paste a student Sync Link first.');
+        return;
+      }
+      let token = raw;
+      try {
+        if (raw.includes('sync=')) {
+          const parsedUrl = new URL(raw);
+          token = parsedUrl.searchParams.get('sync') || '';
+        }
+      } catch (e) {}
 
-      submitBtnText.textContent = 'Submit Proposal(s) for Teacher Review (Min 1, Max 2)';
-      container.innerHTML = buildIdeaCardHTML(1, true) + buildIdeaCardHTML(2, false);
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function buildIdeaCardHTML(slotNum, isPrimary) {
-      const accentBadge = isPrimary
-        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
-
-      const criteriaCheckboxesHTML = TECHNICAL_CRITERIA.map(c => `
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-cyan-500/40 cursor-pointer transition">
-          <input type="checkbox" name="idea${slotNum}_criteria" value="${c.id}" ${isPrimary ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-cyan-400 rounded shrink-0 cursor-pointer" />
-          <div>
-            <p class="text-xs font-bold text-slate-200 leading-tight">${escapeHTML(c.label)}</p>
-            <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHTML(c.desc)}</p>
-          </div>
-        </label>
-      `).join('');
-
-      const successCriteriaInputsHTML = [1, 2, 3, 4, 5, 6].map(num => {
-        const isRequired = isPrimary && num <= 4;
-        const placeholders = [
-          'e.g., User enters valid input and handles empty/invalid entries without crashing.',
-          'e.g., Program stores items in a list and dynamically updates or filters them.',
-          'e.g., Custom procedure with parameters executes sequencing, selection, and iteration accurately.',
-          'e.g., Output clearly displays calculated results or visual feedback based on user input.',
-          'e.g., (Optional) Program saves or displays summary statistics across multiple rounds.',
-          'e.g., (Optional) Edge cases like duplicate items or boundary values are handled cleanly.'
-        ];
-        return `
-          <div class="flex items-start gap-2.5">
-            <span class="w-6 h-6 mt-2 rounded-lg ${isRequired ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'} font-mono font-bold text-xs flex items-center justify-center shrink-0">
-              ${num}
-            </span>
-            <input
-              type="text"
-              id="idea${slotNum}_sc_${num}"
-              ${isRequired ? 'required' : ''}
-              placeholder="Criterion #${num}${isRequired ? ' (Required)' : isPrimary ? ' (Optional)' : ' (At least 4 if submitting Idea 2)'}: ${placeholders[num - 1]}"
-              class="flex-1 px-3.5 py-2 bg-slate-950 border ${isRequired ? 'border-slate-700' : 'border-slate-800'} rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-            />
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div id="ideaCardContainer_${slotNum}" class="bg-slate-900 rounded-2xl border ${isPrimary ? 'border-slate-800' : 'border-indigo-500/40'} p-6 space-y-5 shadow-xl shadow-black/20">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-lg ${accentBadge} border font-mono font-bold text-xs">
-                ${isPrimary ? 'STEP 02 &bull; IDEA #1 (REQUIRED)' : 'STEP 03 &bull; IDEA #2 (OPTIONAL)'}
-              </span>
-              <h3 class="text-base sm:text-lg font-extrabold text-white">
-                ${isPrimary ? 'Project Concept #1' : 'Project Concept #2 (Backup Option)'}
-              </h3>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPrimary ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
-              ${isPrimary ? 'Minimum 1 Idea Required' : 'Optional • Leave Blank if Only Submitting 1'}
-            </span>
-          </div>
-
-          ${!isPrimary ? `
-            <p class="text-xs text-indigo-200/90 bg-indigo-500/10 border border-indigo-500/25 rounded-xl px-3.5 py-2.5">
-              Fill out <strong class="text-white">Idea #2</strong> the exact same way as Idea #1 if you want your teacher to compare both concepts and approve the strongest one (or leave blank to submit only Idea #1).
-            </p>
-          ` : ''}
-
-          <!-- Title & Language -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="idea${slotNum}_title" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                ${isPrimary ? 'Idea #1 Project Title *' : 'Idea #2 Project Title (Optional)'}
-              </label>
-              <input type="text" id="idea${slotNum}_title" ${isPrimary ? 'required' : ''} placeholder="e.g., Smart Pantry Recipe Tracker" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-            </div>
-            <div>
-              <label for="idea${slotNum}_language" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                Programming Language ${isPrimary ? '*' : '(Optional)'}
-              </label>
-              <input type="text" id="idea${slotNum}_language" ${isPrimary ? 'required' : ''} placeholder="e.g., Python, JavaScript, Snap!, App Inventor" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-            </div>
-          </div>
-
-          <!-- 1. Problem or Purpose -->
-          <div>
-            <label for="idea${slotNum}_problem" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              1. Problem or Purpose ${isPrimary ? '*' : ''} <span class="text-slate-400 font-normal normal-case">(What problem does it solve or interest does it explore?)</span>
-            </label>
-            <textarea id="idea${slotNum}_problem" rows="2" ${isPrimary ? 'required' : ''} placeholder="Describe the real-world problem, innovation, or personal interest your program addresses..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
-          </div>
-
-          <!-- 2. Six Success Criteria (At Least 4 Required) -->
-          <div class="space-y-2.5 pt-2 border-t border-slate-800">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                2. Success Criteria ${isPrimary ? '*' : ''} <span class="text-slate-400 font-normal normal-case">(6 slots available &bull; fill in at least 4 testable outcomes)</span>
-              </label>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                4 Required &bull; 6 Max
-              </span>
-            </div>
-            <div class="space-y-2">
-              ${successCriteriaInputsHTML}
-            </div>
-          </div>
-
-          <!-- 3. AP CSP Technical Checkpoints -->
-          <div class="pt-3 border-t border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                3. AP CSP Technical Checkpoints
-              </span>
-              <span class="text-[11px] font-semibold text-slate-400">Check planned requirements</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${criteriaCheckboxesHTML}
-            </div>
-          </div>
-        </div>
-      `;
+      const decoded = decodeSubmissionFromSyncToken(token);
+      if (!decoded) {
+        showToast('Could not read Sync Link. Please check that the full link was pasted.');
+        return;
+      }
+      mergeIncomingSubmission(decoded.s, decoded.r);
+      if (input) input.value = '';
+      renderDashboard();
+      toggleShareModal(false);
+      showToast(`Imported proposal from ${decoded.s.student1Name}!`);
     }
 
     function collectIdeaFromSlot(slotNum) {
@@ -1913,7 +1891,12 @@
 
       submissions.unshift(newSubmission);
       lastStudentSubmission = newSubmission;
-      saveSubmissions();
+      if (isTeacherUnlocked) {
+        saveSubmissions();
+      } else {
+        // Keep student's browser memory isolated to only their own submission
+        submissions = [newSubmission];
+      }
 
       let syncedToCloud = false;
       if (window.__cloudSync && window.__cloudSync.enabled) {
@@ -2551,15 +2534,15 @@
         }
       });
 
-      loadSubmissionsForRoom(currentRoomCode);
-
-      // Connect live cloud sync if available
+      // Connect live cloud sync if available (only subscribe/read class stream when Teacher Review is unlocked)
       if (window.__cloudSync && window.__cloudSync.readyPromise) {
         const cloudReady = await window.__cloudSync.readyPromise;
         const syncModeText = document.getElementById('syncModeText');
         const syncDot = document.getElementById('syncDot');
         if (cloudReady) {
-          startLiveRoomListener(currentRoomCode);
+          if (isTeacherUnlocked) {
+            startLiveRoomListener(currentRoomCode);
+          }
           if (syncModeText) {
             syncModeText.textContent = 'Live Cloud';
             syncModeText.className = 'hidden sm:inline text-emerald-300 font-bold';
@@ -2572,6 +2555,10 @@
           }
           if (syncDot) syncDot.className = 'w-2 h-2 rounded-full bg-cyan-400';
         }
+      }
+
+      if (!isTeacherUnlocked) {
+        submissions = [];
       }
 
       // If opened via a student's Proposal Sync Link (?sync=...), automatically merge it
