@@ -786,24 +786,27 @@
 
     function applyCloudEventLog(events, existingList = []) {
       const map = new Map(existingList.map(item => [item.id, item]));
-      const deletedTs = new Map();
+      const permanentlyDeletedIds = new Set();
 
+      // First pass: collect every deleted submission ID
+      events.forEach(ev => {
+        if (ev && typeof ev === 'object' && ev.op === 'delete' && ev.subId) {
+          permanentlyDeletedIds.add(ev.subId);
+        }
+      });
+
+      // Remove any existing items that were deleted
+      permanentlyDeletedIds.forEach(delId => map.delete(delId));
+
+      // Second pass: apply upserts only for non-deleted IDs
       events.forEach(ev => {
         if (!ev || typeof ev !== 'object') return;
-        if (ev.op === 'delete' && ev.subId) {
-          const ts = ev.ts || Date.now();
-          if (ts >= (deletedTs.get(ev.subId) || 0)) {
-            deletedTs.set(ev.subId, ts);
-          }
-          map.delete(ev.subId);
-        } else if (ev.op === 'upsert' && ev.sub && ev.sub.id && ev.sub.student1Name && Array.isArray(ev.sub.ideas)) {
+        if (ev.op === 'upsert' && ev.sub && ev.sub.id && ev.sub.student1Name && Array.isArray(ev.sub.ideas)) {
+          if (permanentlyDeletedIds.has(ev.sub.id)) return;
           const subUpdated = ev.sub.updatedAtMs || ev.sub.createdAtMs || 0;
-          const delTime = deletedTs.get(ev.sub.id) || 0;
-          if (subUpdated > delTime) {
-            const prev = map.get(ev.sub.id);
-            if (!prev || subUpdated >= (prev.updatedAtMs || 0)) {
-              map.set(ev.sub.id, ev.sub);
-            }
+          const prev = map.get(ev.sub.id);
+          if (!prev || subUpdated >= (prev.updatedAtMs || 0)) {
+            map.set(ev.sub.id, ev.sub);
           }
         }
       });
@@ -812,7 +815,7 @@
 
     async function fetchLiveHistory(roomCode) {
       try {
-        const res = await fetch(getLiveTopicUrl(roomCode, '/json?poll=1&since=all'), {
+        const res = await fetch(getLiveTopicUrl(roomCode, `/json?poll=1&since=all&_t=${Date.now()}`), {
           method: 'GET',
           cache: 'no-store'
         });
@@ -2063,6 +2066,12 @@
           showToast(`Removed proposal from ${sub.student1Name}.`);
           if (window.__cloudSync && window.__cloudSync.enabled) {
             await window.__cloudSync.deleteOne(currentRoomCode, subId);
+            // Send a second confirmation delete event after a short delay to prevent any race condition
+            setTimeout(() => {
+              if (window.__cloudSync && window.__cloudSync.enabled) {
+                window.__cloudSync.deleteOne(currentRoomCode, subId);
+              }
+            }, 600);
           }
         }
       );
