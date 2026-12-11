@@ -1179,7 +1179,9 @@
     // -------------------------------------------------------------------------
     // 2. APPLICATION STATE & STORAGE
     // -------------------------------------------------------------------------
-    const TEACHER_ACCESS_PASSWORD = 'TEACHER-2027';
+    // Salted SHA-256 hash of the teacher password (plain-text password is never stored in source)
+    const TEACHER_PIN_SALT = 'APCSP2027::';
+    const TEACHER_PIN_SHA256 = 'a7e3a59eb3096d3431ef8c77b8d8237010f6823b5e67d0b660e9e864f1ffae2e';
     let currentRoomCode = 'CSP-2026-2027';
     let isTeacherUnlocked = false;
     let lastStudentSubmission = null;
@@ -1486,13 +1488,22 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function verifyTeacherPin(event) {
+    async function hashTeacherPin(rawPin) {
+      const data = new TextEncoder().encode(TEACHER_PIN_SALT + rawPin);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    async function verifyTeacherPin(event) {
       event.preventDefault();
       const input = document.getElementById('teacherPinInput');
       const err = document.getElementById('teacherPinError');
       const entered = (input?.value || '').trim();
+      const enteredHash = await hashTeacherPin(entered);
 
-      if (entered === TEACHER_ACCESS_PASSWORD) {
+      if (enteredHash === TEACHER_PIN_SHA256) {
         isTeacherUnlocked = true;
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
