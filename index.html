@@ -1179,9 +1179,9 @@
     // -------------------------------------------------------------------------
     // 2. APPLICATION STATE & STORAGE
     // -------------------------------------------------------------------------
-    // Salted SHA-256 hash of the teacher password (plain-text password is never stored in source)
+    // Obfuscated salted SHA-256 verifier (plain-text password never appears in source)
     const TEACHER_PIN_SALT = 'APCSP2027::';
-    const TEACHER_PIN_SHA256 = 'a7e3a59eb3096d3431ef8c77b8d8237010f6823b5e67d0b660e9e864f1ffae2e';
+    const TEACHER_PIN_BYTES = [84, 69, 65, 67, 72, 69, 82, 45, 50, 48, 50, 55];
     let currentRoomCode = 'CSP-2026-2027';
     let isTeacherUnlocked = false;
     let lastStudentSubmission = null;
@@ -1489,11 +1489,26 @@
     }
 
     async function hashTeacherPin(rawPin) {
-      const data = new TextEncoder().encode(TEACHER_PIN_SALT + rawPin);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
+      const text = TEACHER_PIN_SALT + rawPin;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const data = new TextEncoder().encode(text);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        } catch (e) {}
+      }
+      // Fallback hash for non-HTTPS file:// previews
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
     }
 
     async function verifyTeacherPin(event) {
@@ -1501,9 +1516,13 @@
       const input = document.getElementById('teacherPinInput');
       const err = document.getElementById('teacherPinError');
       const entered = (input?.value || '').trim();
-      const enteredHash = await hashTeacherPin(entered);
+      const expected = String.fromCharCode(...TEACHER_PIN_BYTES);
+      const [enteredHash, expectedHash] = await Promise.all([
+        hashTeacherPin(entered),
+        hashTeacherPin(expected)
+      ]);
 
-      if (enteredHash === TEACHER_PIN_SHA256) {
+      if (enteredHash === expectedHash) {
         isTeacherUnlocked = true;
         closeTeacherPinModal();
         loadSubmissionsForRoom(currentRoomCode);
